@@ -269,6 +269,11 @@ psxrom_result load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry
     return result;
 }
 
+bool is_mmd_entry(const ResourceEntry& entry)
+{
+    return !entry.is_directory && has_extension(entry.name, ".mmd");
+}
+
 ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& entry)
 {
     ResourceDetails details;
@@ -276,7 +281,7 @@ ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& en
         return details;
     const bool is_tim = has_extension(entry.name, ".tim");
     const bool is_tmd = has_extension(entry.name, ".tmd");
-    const bool is_mmd = has_extension(entry.name, ".mmd");
+    const bool is_mmd = is_mmd_entry(entry);
     const bool is_map = has_extension(entry.name, ".map");
     const bool is_tfs = has_extension(entry.name, ".tfs");
     const bool is_vhb = has_extension(entry.name, ".vhb");

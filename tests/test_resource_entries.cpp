@@ -1,4 +1,5 @@
 #include "resource_entries.h"
+#include "mmd_preview.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -91,6 +92,11 @@ bool write_image(const char* path, bool empty, bool broken, bool invalid_name)
         image[tmd + 93] = 3;
         image[tmd + 94] = 1;
         image[tmd + 95] = 0x20;
+        image[tmd + 76] = 100;
+        image[tmd + 86] = 100;
+        image[tmd + 96] = 180;
+        image[tmd + 97] = 80;
+        image[tmd + 98] = 40;
         image[tmd + 102] = 1;
         image[tmd + 104] = 2;
 
@@ -228,6 +234,53 @@ int main(int argc, char* argv[])
             const ResourceDetails unreadable_mmd = load_resource_details(
                 disc.get(), {"bad.mmd", "/bad.mmd", 100, 60, false, {}});
             CHECK(unreadable_mmd.type == ResourceDetailType::Error && unreadable_mmd.error == PSXROM_ERR_RANGE);
+
+            MmdPreview preview;
+            const ResourceEntry mmd_entry{"model.MmD", "/model.MmD", 116, 28, false, {}};
+            CHECK(is_mmd_entry(mmd_entry));
+            CHECK(!is_mmd_entry({"folder.mmd", "/folder.mmd", 0, 0, true, {}}));
+            CHECK(load_mmd_preview(disc.get(), mmd_entry, preview) == PSXROM_OK);
+            CHECK(preview.triangles.size() == 2 && !preview.posed && !preview.warning.empty());
+            std::vector<uint8_t> pixels;
+            render_mmd_preview(preview, 0, 0, 1, 64, pixels);
+            CHECK(pixels.size() == 64 * 64 * 4);
+            size_t visible_pixels = 0;
+            for (size_t i = 3; i < pixels.size(); i += 4)
+                visible_pixels += pixels[i] != 0;
+            CHECK(visible_pixels > 0);
+
+            MmdPreview overlap;
+            psxrom_tmd_tri back{};
+            back.v[0].pos[0] = -10; back.v[0].pos[1] = -10;
+            back.v[1].pos[0] = 10; back.v[1].pos[1] = -10;
+            back.v[2].pos[1] = 10;
+            psxrom_tmd_tri front = back;
+            for (int i = 0; i < 3; ++i)
+            {
+                back.v[i].color[2] = 255;
+                front.v[i].color[0] = 255;
+                front.v[i].pos[2] = 5;
+            }
+            overlap.triangles = {front, back};
+            render_mmd_preview(overlap, 0, 0, 1, 64, pixels);
+            const size_t center = (32 * 64 + 32) * 4;
+            CHECK(pixels[center] == 255 && pixels[center + 2] == 0 && pixels[center + 3] == 255);
+            overlap.triangles = {front};
+            overlap.triangles[0].textured = 1;
+            overlap.triangles[0].clut = 7 << 6;
+            for (auto& vertex : overlap.triangles[0].v)
+                vertex.color[0] = vertex.color[1] = vertex.color[2] = 128;
+            overlap.clut_y = 7;
+            overlap.texture_width = overlap.texture_height = 1;
+            overlap.palettes = {{10, 70, 200, 255}};
+            render_mmd_preview(overlap, 0, 0, 1, 64, pixels);
+            CHECK(pixels[center] == 10 && pixels[center + 1] == 70 && pixels[center + 2] == 200);
+            overlap.palettes[0][3] = 0;
+            render_mmd_preview(overlap, 0, 0, 1, 64, pixels);
+            CHECK(pixels[center + 3] == 0);
+            CHECK(load_mmd_preview(disc.get(), {"bad.mmd", "/bad.mmd", 100, 23, false, {}}, preview) ==
+                  PSXROM_ERR_FORMAT);
+            CHECK(preview.triangles.empty());
 
             const ResourceDetails map = load_resource_details(
                 disc.get(), {"area.MaP", "/area.MaP", 10400, 29, false, {}});

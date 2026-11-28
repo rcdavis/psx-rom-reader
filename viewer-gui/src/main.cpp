@@ -6,8 +6,10 @@
 #include <imgui_impl_sdl3.h>
 
 #include "psxrom/psxrom.h"
+#include "mmd_preview.h"
 #include "resource_entries.h"
 
+#include <algorithm>
 #include <cstdio>
 #include <memory>
 
@@ -52,6 +54,28 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
     const ResourceEntry* selected_entry = nullptr;
     const ResourceEntry* inspected_entry = nullptr;
     ResourceDetails details;
+    MmdPreview model;
+    psxrom_result model_result = PSXROM_OK;
+    bool model_open = false;
+    float yaw = 0.4f, pitch = -0.15f, zoom = 1.0f;
+    constexpr unsigned preview_size = 320;
+    std::vector<uint8_t> pixels;
+    GLuint texture = 0;
+    glGenTextures(1, &texture);
+    if (!texture)
+    {
+        std::fprintf(stderr, "Failed to create MMD preview texture\n");
+        return false;
+    }
+    struct TextureGuard
+    {
+        GLuint id;
+        ~TextureGuard() { glDeleteTextures(1, &id); }
+    } texture_guard{texture};
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    bool model_dirty = false;
     bool running = true;
     while (running)
     {
@@ -95,6 +119,16 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                 {
                     details = selected_entry != nullptr && !selected_entry->is_directory
                         ? load_resource_details(disc, *selected_entry) : ResourceDetails{};
+                    model_open = selected_entry && is_mmd_entry(*selected_entry);
+                    model = {};
+                    if (model_open)
+                    {
+                        model_result = load_mmd_preview(disc, *selected_entry, model);
+                        yaw = 0.4f;
+                        pitch = -0.15f;
+                        zoom = 1.0f;
+                        model_dirty = true;
+                    }
                     inspected_entry = selected_entry;
                 }
                 ImGui::SeparatorText("File details");
@@ -127,7 +161,7 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                         ImGui::Text("Objects: %zu", details.object_count);
                         ImGui::Text("Triangles: %zu", details.triangle_count);
                         if (details.type == ResourceDetailType::Mmd)
-                            ImGui::TextUnformatted("Unposed geometry; skeleton and animations are not loaded.");
+                            ImGui::TextUnformatted("Counts describe unposed geometry.");
                     }
                     else if (details.type == ResourceDetailType::Map)
                     {
@@ -174,6 +208,8 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                     }
                     else if (details.type == ResourceDetailType::Error)
                         ImGui::Text("Failed to load resource details: %s", psxrom_strerror(details.error));
+                    if (is_mmd_entry(*selected_entry) && ImGui::Button("Open MMD viewer"))
+                        model_open = true;
                 }
                 else
                     ImGui::TextUnformatted("Select a file to view its details.");
@@ -182,6 +218,64 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
         else
             ImGui::TextUnformatted("Open an image using the command line to list its resources.");
         ImGui::End();
+
+        if (model_open && selected_entry && is_mmd_entry(*selected_entry))
+        {
+            ImGui::SetNextWindowSize(ImVec2(480, 540), ImGuiCond_FirstUseEver);
+            if (ImGui::Begin("MMD viewer", &model_open))
+            {
+                ImGui::TextWrapped("%s", selected_entry->path.c_str());
+                if (model_result != PSXROM_OK)
+                    ImGui::Text("Failed to load model: %s", psxrom_strerror(model_result));
+                else
+                {
+                    ImGui::TextUnformatted(model.posed ? "First animation pose" : "Unposed geometry");
+                    if (!model.warning.empty())
+                        ImGui::TextWrapped("%s", model.warning.c_str());
+                    ImGui::TextUnformatted("Drag to rotate. Animations are not played.");
+                    if (ImGui::SliderFloat("Zoom", &zoom, 0.5f, 3.0f))
+                        model_dirty = true;
+                    if (ImGui::Button("Reset view"))
+                    {
+                        yaw = 0.4f;
+                        pitch = -0.15f;
+                        zoom = 1.0f;
+                        model_dirty = true;
+                    }
+                    if (model.triangles.empty())
+                        ImGui::TextUnformatted("This model has no polygon triangles.");
+                    else
+                    {
+                        if (model_dirty)
+                        {
+                            render_mmd_preview(model, yaw, pitch, zoom, preview_size, pixels);
+                            glBindTexture(GL_TEXTURE_2D, texture);
+                            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, preview_size, preview_size, 0,
+                                         GL_RGBA, GL_UNSIGNED_BYTE, pixels.data());
+                            const GLenum error = glGetError();
+                            if (error != GL_NO_ERROR)
+                            {
+                                std::fprintf(stderr, "Failed to upload MMD preview texture: OpenGL error 0x%x\n", error);
+                                ImGui::End();
+                                return false;
+                            }
+                            model_dirty = false;
+                        }
+                        const float side = std::max(1.0f, std::min(ImGui::GetContentRegionAvail().x,
+                                                                  ImGui::GetContentRegionAvail().y));
+                        ImGui::Image(static_cast<ImTextureID>(texture), ImVec2(side, side));
+                        if (ImGui::IsItemHovered() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
+                        {
+                            const ImVec2 delta = ImGui::GetIO().MouseDelta;
+                            yaw += delta.x * 0.01f;
+                            pitch += delta.y * 0.01f;
+                            model_dirty = true;
+                        }
+                    }
+                }
+            }
+            ImGui::End();
+        }
 
         ImGui::Render();
 
