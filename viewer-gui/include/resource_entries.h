@@ -16,6 +16,7 @@ struct ResourceEntry
 };
 
 psxrom_result load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries);
+bool is_mmd_entry(const ResourceEntry& entry);
 
 enum class ResourceDetailType
 {
