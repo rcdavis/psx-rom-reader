@@ -8,6 +8,7 @@
 #include "psxrom/psxrom.h"
 #include "mmd_preview.h"
 #include "mmd_preview_widget.h"
+#include "tim_preview.h"
 #include "resource_entries.h"
 
 #include <algorithm>
@@ -77,6 +78,28 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     bool model_dirty = false;
+    TimPreview tim;
+    psxrom_result tim_result = PSXROM_OK;
+    bool tim_open = false;
+    bool tim_dirty = false;
+    int tim_palette = 0;
+    float tim_zoom = 1.0f;
+    GLuint tim_texture = 0;
+    glGenTextures(1, &tim_texture);
+    if (!tim_texture)
+    {
+        std::fprintf(stderr, "Failed to create TIM preview texture\n");
+        return false;
+    }
+    struct TimTextureGuard
+    {
+        GLuint id;
+        ~TimTextureGuard() { glDeleteTextures(1, &id); }
+    } tim_texture_guard{tim_texture};
+    glBindTexture(GL_TEXTURE_2D, tim_texture);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    std::vector<uint8_t> tim_pixels;
     bool running = true;
     while (running)
     {
@@ -129,6 +152,15 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                         pitch = -0.15f;
                         zoom = 1.0f;
                         model_dirty = true;
+                    }
+                    tim_open = selected_entry && is_tim_entry(*selected_entry);
+                    tim = {};
+                    if (tim_open)
+                    {
+                        tim_result = load_tim_preview(disc, *selected_entry, tim);
+                        tim_palette = 0;
+                        tim_zoom = 1.0f;
+                        tim_dirty = tim_result == PSXROM_OK;
                     }
                     inspected_entry = selected_entry;
                 }
@@ -211,6 +243,8 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                         ImGui::Text("Failed to load resource details: %s", psxrom_strerror(details.error));
                     if (is_mmd_entry(*selected_entry) && ImGui::Button("Open MMD viewer"))
                         model_open = true;
+                    if (is_tim_entry(*selected_entry) && ImGui::Button("Open TIM viewer"))
+                        tim_open = true;
                 }
                 else
                     ImGui::TextUnformatted("Select a file to view its details.");
@@ -266,6 +300,68 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                                                                   ImGui::GetContentRegionAvail().y));
                         if (draw_mmd_preview_image(static_cast<ImTextureID>(texture), side, yaw, pitch))
                             model_dirty = true;
+                    }
+                }
+            }
+            ImGui::End();
+        }
+
+        if (tim_open && selected_entry && is_tim_entry(*selected_entry))
+        {
+            ImGui::SetNextWindowSize(ImVec2(480, 540), ImGuiCond_FirstUseEver);
+            if (ImGui::Begin("TIM viewer", &tim_open))
+            {
+                ImGui::TextWrapped("%s", selected_entry->path.c_str());
+                if (tim_result != PSXROM_OK)
+                    ImGui::Text("Failed to load texture: %s", psxrom_strerror(tim_result));
+                else
+                {
+                    ImGui::Text("%lu x %lu pixels, %lu bpp", static_cast<unsigned long>(tim.width),
+                                static_cast<unsigned long>(tim.height), static_cast<unsigned long>(tim.bpp));
+                    if (tim.palette_count > 1)
+                    {
+                        int max_palette = static_cast<int>(tim.palette_count) - 1;
+                        if (ImGui::SliderInt("Palette", &tim_palette, 0, max_palette))
+                            tim_dirty = true;
+                    }
+                    ImGui::SliderFloat("Zoom", &tim_zoom, 0.25f, 8.0f, "%.2fx");
+                    if (tim_dirty)
+                    {
+                        tim_dirty = false;
+                        const psxrom_result decoded =
+                            decode_tim_preview(tim, static_cast<uint32_t>(tim_palette), tim_pixels);
+                        if (decoded != PSXROM_OK)
+                            tim_result = decoded;
+                        else
+                        {
+                            glBindTexture(GL_TEXTURE_2D, tim_texture);
+                            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, static_cast<GLsizei>(tim.width),
+                                         static_cast<GLsizei>(tim.height), 0, GL_RGBA, GL_UNSIGNED_BYTE,
+                                         tim_pixels.data());
+                            const GLenum error = glGetError();
+                            if (error != GL_NO_ERROR)
+                            {
+                                std::fprintf(stderr, "Failed to upload TIM preview texture: OpenGL error 0x%x\n", error);
+                                ImGui::End();
+                                return false;
+                            }
+                        }
+                    }
+                    if (tim_result == PSXROM_OK)
+                    {
+                        if (ImGui::BeginChild("tim-image", ImVec2(0, 0), ImGuiChildFlags_Borders,
+                                              ImGuiWindowFlags_HorizontalScrollbar))
+                        {
+                            const ImVec2 size(tim.width * tim_zoom, tim.height * tim_zoom);
+                            const ImVec2 min = ImGui::GetCursorScreenPos();
+                            ImGui::Dummy(size);
+                            ImDrawList* draw_list = ImGui::GetWindowDrawList();
+                            draw_list->AddRectFilled(min, ImVec2(min.x + size.x, min.y + size.y),
+                                                     IM_COL32(60, 60, 64, 255));
+                            draw_list->AddImage(static_cast<ImTextureID>(tim_texture), min,
+                                                ImVec2(min.x + size.x, min.y + size.y));
+                        }
+                        ImGui::EndChild();
                     }
                 }
             }

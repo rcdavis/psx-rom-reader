@@ -274,12 +274,17 @@ bool is_mmd_entry(const ResourceEntry& entry)
     return !entry.is_directory && has_extension(entry.name, ".mmd");
 }
 
+bool is_tim_entry(const ResourceEntry& entry)
+{
+    return !entry.is_directory && has_extension(entry.name, ".tim");
+}
+
 ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& entry)
 {
     ResourceDetails details;
     if (entry.is_directory)
         return details;
-    const bool is_tim = has_extension(entry.name, ".tim");
+    const bool is_tim = is_tim_entry(entry);
     const bool is_tmd = has_extension(entry.name, ".tmd");
     const bool is_mmd = is_mmd_entry(entry);
     const bool is_map = has_extension(entry.name, ".map");
