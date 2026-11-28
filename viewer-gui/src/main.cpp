@@ -7,6 +7,7 @@
 
 #include "psxrom/psxrom.h"
 #include "mmd_preview.h"
+#include "mmd_preview_widget.h"
 #include "resource_entries.h"
 
 #include <algorithm>
@@ -263,14 +264,8 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                         }
                         const float side = std::max(1.0f, std::min(ImGui::GetContentRegionAvail().x,
                                                                   ImGui::GetContentRegionAvail().y));
-                        ImGui::Image(static_cast<ImTextureID>(texture), ImVec2(side, side));
-                        if (ImGui::IsItemHovered() && ImGui::IsMouseDragging(ImGuiMouseButton_Left))
-                        {
-                            const ImVec2 delta = ImGui::GetIO().MouseDelta;
-                            yaw += delta.x * 0.01f;
-                            pitch += delta.y * 0.01f;
+                        if (draw_mmd_preview_image(static_cast<ImTextureID>(texture), side, yaw, pitch))
                             model_dirty = true;
-                        }
                     }
                 }
             }

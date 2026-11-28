@@ -21,6 +21,12 @@ if(TARGET psxview-gui)
     target_compile_features(test_resource_entries PRIVATE cxx_std_20)
     add_test(NAME gui_resource_entries
         COMMAND test_resource_entries ${CMAKE_CURRENT_BINARY_DIR}/gui-resources.iso)
+
+    add_executable(test_mmd_preview_widget test_mmd_preview_widget.cpp)
+    target_include_directories(test_mmd_preview_widget PRIVATE ../viewer-gui/include)
+    target_link_libraries(test_mmd_preview_widget PRIVATE imgui::imgui)
+    target_compile_features(test_mmd_preview_widget PRIVATE cxx_std_20)
+    add_test(NAME gui_mmd_preview_widget COMMAND test_mmd_preview_widget)
 endif()
 
 if(PSXROM_ENABLE_CHD)
