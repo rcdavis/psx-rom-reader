@@ -1,5 +1,6 @@
 #include "resource_entries.h"
 #include "mmd_preview.h"
+#include "tim_preview.h"
 
 #include <cstdint>
 #include <cstdio>
@@ -196,6 +197,20 @@ int main(int argc, char* argv[])
                 disc.get(), {"image.tim", "/image.tim", 22, 22, false, {}});
             CHECK(direct.type == ResourceDetailType::Tim && direct.bpp == 16);
             CHECK(direct.width == 1 && direct.height == 1 && !direct.has_clut);
+
+            TimPreview tim_preview;
+            std::vector<uint8_t> tim_pixels;
+            CHECK(load_tim_preview(disc.get(), {"image.tim", "/image.tim", 22, 22, false, {}}, tim_preview) ==
+                  PSXROM_OK);
+            CHECK(tim_preview.palette_count == 1 && decode_tim_preview(tim_preview, 0, tim_pixels) == PSXROM_OK);
+            CHECK(tim_pixels.size() == 4);
+            CHECK(load_tim_preview(disc.get(), {"image.TiM", "/image.TiM", 100, 23, false, {}}, tim_preview) ==
+                  PSXROM_OK);
+            CHECK(tim_preview.palette_count == 2 && tim_preview.width == 8);
+            CHECK(decode_tim_preview(tim_preview, 1, tim_pixels) == PSXROM_OK && tim_pixels.size() == 32);
+            CHECK(decode_tim_preview(tim_preview, 2, tim_pixels) == PSXROM_ERR_RANGE && tim_pixels.empty());
+            CHECK(load_tim_preview(disc.get(), {"model.mmd", "/model.mmd", 116, 28, false, {}}, tim_preview) ==
+                  PSXROM_ERR_FORMAT);
             CHECK(load_resource_details(disc.get(), entries[0]).type == ResourceDetailType::None);
             CHECK(load_resource_details(disc.get(), {"folder.tim", "/folder.tim", 0, 0, true, {}}).type ==
                   ResourceDetailType::None);

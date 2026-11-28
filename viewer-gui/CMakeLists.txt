@@ -16,6 +16,7 @@ find_package(OpenGL REQUIRED)
 add_executable(psxview-gui
     src/main.cpp
     src/mmd_preview.cpp
+    src/tim_preview.cpp
     src/resource_entries.cpp
 )
 

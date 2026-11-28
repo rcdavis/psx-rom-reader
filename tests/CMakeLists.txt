@@ -15,6 +15,7 @@ if(TARGET psxview-gui)
     add_executable(test_resource_entries
         test_resource_entries.cpp
         ../viewer-gui/src/mmd_preview.cpp
+        ../viewer-gui/src/tim_preview.cpp
         ../viewer-gui/src/resource_entries.cpp)
     target_include_directories(test_resource_entries PRIVATE ../viewer-gui/include)
     target_link_libraries(test_resource_entries PRIVATE psxrom::psxrom)
