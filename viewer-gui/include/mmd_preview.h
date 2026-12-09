@@ -16,6 +16,6 @@ struct MmdPreview
     std::string warning;
 };
 
-psxrom_result load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, MmdPreview& preview);
+PsxRomResult load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, MmdPreview& preview);
 void render_mmd_preview(const MmdPreview& preview, float yaw, float pitch, float zoom,
                         unsigned size, std::vector<uint8_t>& pixels);

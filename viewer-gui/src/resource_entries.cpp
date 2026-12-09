@@ -257,11 +257,11 @@ bool parse_vhb(const uint8_t* data, size_t size, const std::string& name, Resour
 
 }
 
-psxrom_result load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries)
+PsxRomResult load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries)
 {
     entries.clear();
     CollectContext context{{&entries}};
-    psxrom_result result = psxrom_walk(disc, collect_entry, &context);
+    PsxRomResult result = psxrom_walk(disc, collect_entry, &context);
     if (result == PSXROM_OK && context.invalid)
         result = PSXROM_ERR_FORMAT;
     if (result != PSXROM_OK)

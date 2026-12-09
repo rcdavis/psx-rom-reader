@@ -13,22 +13,22 @@ namespace
 using Buffer = std::unique_ptr<uint8_t, decltype(&std::free)>;
 constexpr size_t tim_size = 0x4800;
 
-psxrom_result read_entry(psxrom_disc* disc, const psxrom_entry& entry, Buffer& buffer, size_t& size)
+PsxRomResult read_entry(psxrom_disc* disc, const psxrom_entry& entry, Buffer& buffer, size_t& size)
 {
     if (entry.is_dir)
         return PSXROM_ERR_FORMAT;
     if (entry.size > std::numeric_limits<uint32_t>::max() - 2047)
         return PSXROM_ERR_RANGE;
     uint8_t* data = nullptr;
-    const psxrom_result result = psxrom_read_file(disc, &entry, &data, &size);
+    const PsxRomResult result = psxrom_read_file(disc, &entry, &data, &size);
     buffer.reset(data);
     return result;
 }
 
-psxrom_result read_path(psxrom_disc* disc, const char* path, Buffer& buffer, size_t& size)
+PsxRomResult read_path(psxrom_disc* disc, const char* path, Buffer& buffer, size_t& size)
 {
     psxrom_entry entry{};
-    const psxrom_result result = psxrom_find(disc, path, &entry);
+    const PsxRomResult result = psxrom_find(disc, path, &entry);
     return result == PSXROM_OK ? read_entry(disc, entry, buffer, size) : result;
 }
 
@@ -59,7 +59,7 @@ float edge(const Point& a, const Point& b, float x, float y)
 }
 }
 
-psxrom_result load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, MmdPreview& preview)
+PsxRomResult load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, MmdPreview& preview)
 {
     preview = {};
     if (entry.is_directory)
@@ -69,7 +69,7 @@ psxrom_result load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, Mm
     file.size = entry.size;
     Buffer data(nullptr, &std::free);
     size_t size = 0;
-    psxrom_result result = read_entry(disc, file, data, size);
+    PsxRomResult result = read_entry(disc, file, data, size);
     if (result != PSXROM_OK)
         return result;
 

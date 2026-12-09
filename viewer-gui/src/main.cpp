@@ -51,13 +51,13 @@ void draw_resource_tree(const std::vector<ResourceEntry>& entries, const Resourc
 bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
 {
     std::vector<ResourceEntry> entries;
-    const psxrom_result entries_result = disc != nullptr
+    const PsxRomResult entries_result = disc != nullptr
         ? load_resource_entries(disc, entries) : PSXROM_OK;
     const ResourceEntry* selected_entry = nullptr;
     const ResourceEntry* inspected_entry = nullptr;
     ResourceDetails details;
     MmdPreview model;
-    psxrom_result model_result = PSXROM_OK;
+    PsxRomResult model_result = PSXROM_OK;
     bool model_open = false;
     float yaw = 0.4f, pitch = -0.15f, zoom = 1.0f;
     constexpr unsigned preview_size = 320;
@@ -79,7 +79,7 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     bool model_dirty = false;
     TimPreview tim;
-    psxrom_result tim_result = PSXROM_OK;
+    PsxRomResult tim_result = PSXROM_OK;
     bool tim_open = false;
     bool tim_dirty = false;
     int tim_palette = 0;
@@ -328,7 +328,7 @@ bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
                     if (tim_dirty)
                     {
                         tim_dirty = false;
-                        const psxrom_result decoded =
+                        const PsxRomResult decoded =
                             decode_tim_preview(tim, static_cast<uint32_t>(tim_palette), tim_pixels);
                         if (decoded != PSXROM_OK)
                             tim_result = decoded;
@@ -403,7 +403,7 @@ int main(int argc, char* argv[])
     psxrom_disc* opened_disc = nullptr;
     if (argc == 2)
     {
-        const psxrom_result result = psxrom_disc_open(argv[1], &opened_disc);
+        const PsxRomResult result = psxrom_disc_open(argv[1], &opened_disc);
         if (result != PSXROM_OK)
         {
             std::fprintf(stderr, "Failed to open image '%s': %s\n", argv[1], psxrom_strerror(result));

@@ -15,7 +15,7 @@ struct ResourceEntry
     std::vector<ResourceEntry> children;
 };
 
-psxrom_result load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries);
+PsxRomResult load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries);
 bool is_mmd_entry(const ResourceEntry& entry);
 bool is_tim_entry(const ResourceEntry& entry);
 
@@ -34,7 +34,7 @@ enum class ResourceDetailType
 struct ResourceDetails
 {
     ResourceDetailType type = ResourceDetailType::None;
-    psxrom_result error = PSXROM_OK;
+    PsxRomResult error = PSXROM_OK;
     uint32_t width = 0;
     uint32_t height = 0;
     uint32_t bpp = 0;

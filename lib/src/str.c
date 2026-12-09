@@ -26,7 +26,7 @@ struct psxrom_str {
     size_t cap;
 };
 
-psxrom_result psxrom_str_open(psxrom_disc *d, uint32_t lba, uint32_t count, psxrom_str **out)
+PsxRomResult psxrom_str_open(psxrom_disc *d, uint32_t lba, uint32_t count, psxrom_str **out)
 {
     psxrom_str *s = calloc(1, sizeof *s);
     if (!s) return PSXROM_ERR_NOMEM;
@@ -44,7 +44,7 @@ void psxrom_str_close(psxrom_str *s)
     free(s);
 }
 
-psxrom_result psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame)
+PsxRomResult psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame)
 {
     psxrom_raw_sector sec;
     size_t len = 0;
@@ -54,7 +54,7 @@ psxrom_result psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame)
 
     while (s->lba < s->end && s->lba < psxrom_disc_sector_count(s->disc)) {
         uint32_t lba = s->lba++;
-        psxrom_result r = psxrom_disc_read_raw(s->disc, lba, &sec);
+        PsxRomResult r = psxrom_disc_read_raw(s->disc, lba, &sec);
         if (r != PSXROM_OK) return r;
         if ((sec.submode & SUBMODE_AUDIO) || sec.data_size < STR_HEADER_SIZE) continue;
         if (rd32(sec.data) != STR_MAGIC) continue;
@@ -313,7 +313,7 @@ static void idct_put(const idct_table *t, const int *coef, uint8_t *dst, size_t 
     }
 }
 
-psxrom_result psxrom_mdec_decode(const uint8_t *data, size_t size,
+PsxRomResult psxrom_mdec_decode(const uint8_t *data, size_t size,
                                  uint16_t width, uint16_t height, uint8_t **rgba)
 {
     if (size < 8 || !width || !height || rd16(data + 2) != 0x3800) return PSXROM_ERR_FORMAT;
@@ -334,7 +334,7 @@ psxrom_result psxrom_mdec_decode(const uint8_t *data, size_t size,
     int last_dc[3] = {128, 128, 128};
     int blocks[6][64];
     static const int order[6] = {5, 4, 0, 1, 2, 3};
-    psxrom_result res = PSXROM_OK;
+    PsxRomResult res = PSXROM_OK;
 
     for (unsigned mx = 0; mx < mbw && res == PSXROM_OK; mx++) {
         for (unsigned my = 0; my < mbh; my++) {

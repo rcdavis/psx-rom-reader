@@ -18,7 +18,7 @@ static uint32_t rd32(const uint8_t *p)
 }
 static int32_t rds32(const uint8_t *p) { return (int32_t)rd32(p); }
 
-psxrom_result psxrom_map_parse(const uint8_t *data, size_t size, psxrom_map *out)
+PsxRomResult psxrom_map_parse(const uint8_t *data, size_t size, psxrom_map *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 12) return PSXROM_ERR_FORMAT;
@@ -121,7 +121,7 @@ void psxrom_map_free(psxrom_map *m)
     memset(m, 0, sizeof *m);
 }
 
-psxrom_result psxrom_tfs_parse(const uint8_t *data, size_t size, psxrom_tfs *out)
+PsxRomResult psxrom_tfs_parse(const uint8_t *data, size_t size, psxrom_tfs *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 8) return PSXROM_ERR_FORMAT;
@@ -181,7 +181,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
     return n;
 }
 
-psxrom_result psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t, size_t object,
+PsxRomResult psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t, size_t object,
                                        uint32_t palette, uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
     if (object >= m->num_objects) return PSXROM_ERR_RANGE;
@@ -237,7 +237,7 @@ psxrom_result psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t,
     return PSXROM_OK;
 }
 
-psxrom_result psxrom_map_render(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette,
+PsxRomResult psxrom_map_render(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette,
                                 uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
     if (palette >= t->num_palettes || !m->tiles_w || !m->tiles_h) return PSXROM_ERR_RANGE;
@@ -291,10 +291,10 @@ static int active_sprite(const psxrom_map_instance *in, uint32_t frame)
     return -1;
 }
 
-psxrom_result psxrom_map_render_scene(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette, uint32_t frame,
+PsxRomResult psxrom_map_render_scene(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette, uint32_t frame,
                                       uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
-    psxrom_result r = psxrom_map_render(m, t, palette, rgba, width, height);
+    PsxRomResult r = psxrom_map_render(m, t, palette, rgba, width, height);
     if (r != PSXROM_OK) return r;
     for (size_t i = 0; i < m->num_instances; i++) {
         const psxrom_map_instance *in = &m->instances[i];

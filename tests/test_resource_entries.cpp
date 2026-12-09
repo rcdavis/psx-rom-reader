@@ -166,7 +166,7 @@ int main(int argc, char* argv[])
         CHECK(psxrom_disc_open(argv[1], &opened) == PSXROM_OK);
         const std::unique_ptr<psxrom_disc, decltype(&psxrom_disc_close)> disc(opened, psxrom_disc_close);
         std::vector<ResourceEntry> entries = {{"stale", "/stale", 0, 0, false, {}}};
-        const psxrom_result result = load_resource_entries(disc.get(), entries);
+        const PsxRomResult result = load_resource_entries(disc.get(), entries);
         if (scenario == 0)
         {
             CHECK(result == PSXROM_OK);
