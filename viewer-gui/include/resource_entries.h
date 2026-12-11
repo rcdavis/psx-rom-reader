@@ -15,7 +15,7 @@ struct ResourceEntry
     std::vector<ResourceEntry> children;
 };
 
-PsxRomResult load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries);
+PsxRomResult load_resource_entries(PsxRomDisc* disc, std::vector<ResourceEntry>& entries);
 bool is_mmd_entry(const ResourceEntry& entry);
 bool is_tim_entry(const ResourceEntry& entry);
 
@@ -71,4 +71,4 @@ struct ResourceDetails
     size_t vhb_sequence_count = 0;
 };
 
-ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& entry);
+ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& entry);

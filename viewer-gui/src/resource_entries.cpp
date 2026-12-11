@@ -257,7 +257,7 @@ bool parse_vhb(const uint8_t* data, size_t size, const std::string& name, Resour
 
 }
 
-PsxRomResult load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries)
+PsxRomResult load_resource_entries(PsxRomDisc* disc, std::vector<ResourceEntry>& entries)
 {
     entries.clear();
     CollectContext context{{&entries}};
@@ -279,7 +279,7 @@ bool is_tim_entry(const ResourceEntry& entry)
     return !entry.is_directory && has_extension(entry.name, ".tim");
 }
 
-ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& entry)
+ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& entry)
 {
     ResourceDetails details;
     if (entry.is_directory)

@@ -48,7 +48,7 @@ void draw_resource_tree(const std::vector<ResourceEntry>& entries, const Resourc
     }
 }
 
-bool run_viewer(SDL_Window* window, const char* image_path, psxrom_disc* disc)
+bool run_viewer(SDL_Window* window, const char* image_path, PsxRomDisc* disc)
 {
     std::vector<ResourceEntry> entries;
     const PsxRomResult entries_result = disc != nullptr
@@ -400,7 +400,7 @@ int main(int argc, char* argv[])
         return 1;
     }
 
-    psxrom_disc* opened_disc = nullptr;
+    PsxRomDisc* opened_disc = nullptr;
     if (argc == 2)
     {
         const PsxRomResult result = psxrom_disc_open(argv[1], &opened_disc);
@@ -410,7 +410,7 @@ int main(int argc, char* argv[])
             return 1;
         }
     }
-    const std::unique_ptr<psxrom_disc, decltype(&psxrom_disc_close)> disc(opened_disc, psxrom_disc_close);
+    const std::unique_ptr<PsxRomDisc, decltype(&psxrom_disc_close)> disc(opened_disc, psxrom_disc_close);
 
     if (!SDL_Init(SDL_INIT_VIDEO))
     {

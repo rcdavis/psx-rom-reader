@@ -22,15 +22,15 @@ const char *psxrom_strerror(PsxRomResult r);
 
 /* ---- Disc image (.iso, .bin/.img, .cue and optionally .chd) ---- */
 
-typedef struct psxrom_disc psxrom_disc;
+typedef struct PsxRomDisc PsxRomDisc;
 
 /* CUE and CHD images expose the first data track only. CHD requires a build
  * with PSXROM_ENABLE_CHD; unsupported image types return ERR_UNSUPPORTED. */
-PsxRomResult psxrom_disc_open(const char *path, psxrom_disc **out);
-void psxrom_disc_close(psxrom_disc *d);
+PsxRomResult psxrom_disc_open(const char *path, PsxRomDisc **out);
+void psxrom_disc_close(PsxRomDisc *d);
 /* Reads the 2048-byte user data of one logical sector. */
-PsxRomResult psxrom_disc_read_sector(psxrom_disc *d, uint32_t lba, uint8_t out[2048]);
-uint32_t psxrom_disc_sector_count(const psxrom_disc *d);
+PsxRomResult psxrom_disc_read_sector(PsxRomDisc *d, uint32_t lba, uint8_t out[2048]);
+uint32_t psxrom_disc_sector_count(const PsxRomDisc *d);
 
 /* ---- Raw (Mode 2) sector access ---- */
 
@@ -44,9 +44,9 @@ typedef struct {
 } psxrom_raw_sector;
 
 /* 1 when the image keeps Mode 2 subheaders, required for XA audio. */
-int psxrom_disc_has_raw(const psxrom_disc *d);
+int psxrom_disc_has_raw(const PsxRomDisc *d);
 /* On cooked 2048-byte images a data sector (submode 0x08) is synthesized. */
-PsxRomResult psxrom_disc_read_raw(psxrom_disc *d, uint32_t lba, psxrom_raw_sector *out);
+PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, psxrom_raw_sector *out);
 
 /* ---- ISO9660 filesystem ---- */
 
@@ -61,13 +61,13 @@ typedef struct {
 /* Return non-zero to stop iteration. */
 typedef int (*psxrom_walk_cb)(const psxrom_entry *e, void *user);
 
-PsxRomResult psxrom_walk(psxrom_disc *d, psxrom_walk_cb cb, void *user);
-PsxRomResult psxrom_find(psxrom_disc *d, const char *path, psxrom_entry *out);
+PsxRomResult psxrom_walk(PsxRomDisc *d, psxrom_walk_cb cb, void *user);
+PsxRomResult psxrom_find(PsxRomDisc *d, const char *path, psxrom_entry *out);
 /* Allocates *data (free with free()). */
-PsxRomResult psxrom_read_file(psxrom_disc *d, const psxrom_entry *e,
+PsxRomResult psxrom_read_file(PsxRomDisc *d, const psxrom_entry *e,
 							   uint8_t **data, size_t *size);
 /* Copies the volume label (trimmed) into out. */
-PsxRomResult psxrom_volume_label(psxrom_disc *d, char *out, size_t out_size);
+PsxRomResult psxrom_volume_label(PsxRomDisc *d, char *out, size_t out_size);
 
 /* ---- TIM textures ---- */
 
@@ -112,10 +112,10 @@ typedef struct {
 } psxrom_xa_pcm;
 
 /* Lists the XA audio file/channel streams within [lba, lba + count). Free *streams with free(). */
-PsxRomResult psxrom_xa_scan(psxrom_disc *d, uint32_t lba, uint32_t count,
+PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
                              psxrom_xa_stream **streams, size_t *num_streams);
 /* Decodes one file/channel within [lba, lba + count). Release with psxrom_xa_pcm_free(). */
-PsxRomResult psxrom_xa_decode(psxrom_disc *d, uint32_t lba, uint32_t count,
+PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
                                uint8_t file, uint8_t channel, psxrom_xa_pcm *out);
 void psxrom_xa_pcm_free(psxrom_xa_pcm *pcm);
 
@@ -133,7 +133,7 @@ typedef struct {
 } psxrom_str_frame;
 
 /* Reads frames from the sectors [lba, lba + count), typically a .STR file. */
-PsxRomResult psxrom_str_open(psxrom_disc *d, uint32_t lba, uint32_t count, psxrom_str **out);
+PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, psxrom_str **out);
 void psxrom_str_close(psxrom_str *s);
 /* Returns PSXROM_ERR_NOT_FOUND once no more complete frames remain. */
 PsxRomResult psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame);

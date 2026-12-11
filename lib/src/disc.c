@@ -29,7 +29,7 @@ static int fread_at(FILE *f, uint64_t off, void *buf, size_t n)
 	return fread(buf, 1, n, f) == n;
 }
 
-static int image_read(psxrom_disc *d, uint64_t off, void *buf, size_t n)
+static int image_read(PsxRomDisc *d, uint64_t off, void *buf, size_t n)
 {
 	off += d->base_offset;
 #ifdef PSXROM_ENABLE_CHD
@@ -58,7 +58,7 @@ static int image_read(psxrom_disc *d, uint64_t off, void *buf, size_t n)
 }
 
 /* Probe for "\x01CD001" in the primary volume descriptor at LBA 16. */
-static int detect_layout(psxrom_disc *d)
+static int detect_layout(PsxRomDisc *d)
 {
 	static const struct { uint32_t sector; uint32_t data; } layouts[] = {
 		{2048, 0}, {2352, 24}, {2352, 16}, {2336, 8}
@@ -106,7 +106,7 @@ static int cue_time(const char *s, uint32_t *frames)
 }
 
 /* The public disc interface describes the first data track, not CD-DA tracks. */
-static PsxRomResult open_cue(psxrom_disc *d, const char *path)
+static PsxRomResult open_cue(PsxRomDisc *d, const char *path)
 {
 	FILE *cue = fopen(path, "rb");
 	if (!cue) return PSXROM_ERR_IO;
@@ -198,7 +198,7 @@ done:
 }
 
 #ifdef PSXROM_ENABLE_CHD
-static PsxRomResult open_chd(psxrom_disc *d, const char *path)
+static PsxRomResult open_chd(PsxRomDisc *d, const char *path)
 {
 	chd_error err = chd_open(path, CHD_OPEN_READ, NULL, &d->chd);
 	if (err != CHDERR_NONE) {
@@ -237,10 +237,10 @@ static PsxRomResult open_chd(psxrom_disc *d, const char *path)
 }
 #endif
 
-PsxRomResult psxrom_disc_open(const char *path, psxrom_disc **out)
+PsxRomResult psxrom_disc_open(const char *path, PsxRomDisc **out)
 {
 	*out = NULL;
-	psxrom_disc *d = calloc(1, sizeof *d);
+	PsxRomDisc *d = calloc(1, sizeof *d);
 	if (!d) return PSXROM_ERR_NOMEM;
 	PsxRomResult result;
 	if (has_extension(path, ".cue")) {
@@ -276,7 +276,7 @@ PsxRomResult psxrom_disc_open(const char *path, psxrom_disc **out)
 	return PSXROM_OK;
 }
 
-void psxrom_disc_close(psxrom_disc *d)
+void psxrom_disc_close(PsxRomDisc *d)
 {
 	if (!d) return;
 	if (d->f) fclose(d->f);
@@ -287,18 +287,18 @@ void psxrom_disc_close(psxrom_disc *d)
 	free(d);
 }
 
-uint32_t psxrom_disc_sector_count(const psxrom_disc *d) { return d->sectors; }
+uint32_t psxrom_disc_sector_count(const PsxRomDisc *d) { return d->sectors; }
 
-PsxRomResult psxrom_disc_read_sector(psxrom_disc *d, uint32_t lba, uint8_t out[2048])
+PsxRomResult psxrom_disc_read_sector(PsxRomDisc *d, uint32_t lba, uint8_t out[2048])
 {
 	if (lba >= d->sectors) return PSXROM_ERR_RANGE;
 	uint64_t off = (uint64_t)lba * d->sector_size + d->data_offset;
 	return image_read(d, off, out, 2048) ? PSXROM_OK : PSXROM_ERR_IO;
 }
 
-int psxrom_disc_has_raw(const psxrom_disc *d) { return d->has_subheader; }
+int psxrom_disc_has_raw(const PsxRomDisc *d) { return d->has_subheader; }
 
-PsxRomResult psxrom_disc_read_raw(psxrom_disc *d, uint32_t lba, psxrom_raw_sector *out)
+PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, psxrom_raw_sector *out)
 {
     if (lba >= d->sectors) return PSXROM_ERR_RANGE;
     memset(out, 0, sizeof *out);

@@ -11,7 +11,7 @@ static uint32_t rd32(const uint8_t *p) /* little-endian half of a both-endian fi
 	return p[0] | (p[1] << 8) | (p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-static PsxRomResult read_root(psxrom_disc *d, psxrom_entry *root)
+static PsxRomResult read_root(PsxRomDisc *d, psxrom_entry *root)
 {
 	uint8_t pvd[2048];
 	PsxRomResult r = psxrom_disc_read_sector(d, 16, pvd);
@@ -25,7 +25,7 @@ static PsxRomResult read_root(psxrom_disc *d, psxrom_entry *root)
 	return PSXROM_OK;
 }
 
-PsxRomResult psxrom_volume_label(psxrom_disc *d, char *out, size_t out_size)
+PsxRomResult psxrom_volume_label(PsxRomDisc *d, char *out, size_t out_size)
 {
 	uint8_t pvd[2048];
 	PsxRomResult r = psxrom_disc_read_sector(d, 16, pvd);
@@ -39,7 +39,7 @@ PsxRomResult psxrom_volume_label(psxrom_disc *d, char *out, size_t out_size)
 	return PSXROM_OK;
 }
 
-PsxRomResult psxrom_read_file(psxrom_disc *d, const psxrom_entry *e,
+PsxRomResult psxrom_read_file(PsxRomDisc *d, const psxrom_entry *e,
 							   uint8_t **data, size_t *size)
 {
 	uint32_t sectors = (e->size + 2047) / 2048;
@@ -57,7 +57,7 @@ PsxRomResult psxrom_read_file(psxrom_disc *d, const psxrom_entry *e,
 /* Iterates a directory; fn returns non-zero to stop. */
 typedef int (*dir_fn)(const psxrom_entry *e, void *user);
 
-static PsxRomResult iterate_dir(psxrom_disc *d, const psxrom_entry *dir, dir_fn fn, void *user)
+static PsxRomResult iterate_dir(PsxRomDisc *d, const psxrom_entry *dir, dir_fn fn, void *user)
 {
 	uint8_t *buf;
 	size_t size;
@@ -99,7 +99,7 @@ static PsxRomResult iterate_dir(psxrom_disc *d, const psxrom_entry *dir, dir_fn 
 }
 
 struct walk_ctx {
-	psxrom_disc *d;
+	PsxRomDisc *d;
 	psxrom_walk_cb cb;
 	void *user;
 	int depth;
@@ -121,7 +121,7 @@ static int walk_fn(const psxrom_entry *e, void *user)
 	return 0;
 }
 
-PsxRomResult psxrom_walk(psxrom_disc *d, psxrom_walk_cb cb, void *user)
+PsxRomResult psxrom_walk(PsxRomDisc *d, psxrom_walk_cb cb, void *user)
 {
 	psxrom_entry root;
 	PsxRomResult r = read_root(d, &root);
@@ -149,7 +149,7 @@ static int find_fn(const psxrom_entry *e, void *user)
 	return 0;
 }
 
-PsxRomResult psxrom_find(psxrom_disc *d, const char *path, psxrom_entry *out)
+PsxRomResult psxrom_find(PsxRomDisc *d, const char *path, psxrom_entry *out)
 {
 	psxrom_entry cur;
 	PsxRomResult r = read_root(d, &cur);

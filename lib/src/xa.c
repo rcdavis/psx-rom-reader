@@ -23,7 +23,7 @@ static void fill_info(psxrom_xa_stream *st, const psxrom_raw_sector *s, uint32_t
     st->first_lba = lba;
 }
 
-PsxRomResult psxrom_xa_scan(psxrom_disc *d, uint32_t lba, uint32_t count,
+PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
                              psxrom_xa_stream **streams, size_t *num_streams)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;
@@ -91,7 +91,7 @@ static void decode_block(const uint8_t *group, unsigned blk, int bits8,
     }
 }
 
-PsxRomResult psxrom_xa_decode(psxrom_disc *d, uint32_t lba, uint32_t count,
+PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
                                uint8_t file, uint8_t channel, psxrom_xa_pcm *out)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;

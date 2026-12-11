@@ -13,7 +13,7 @@ namespace
 using Buffer = std::unique_ptr<uint8_t, decltype(&std::free)>;
 constexpr size_t tim_size = 0x4800;
 
-PsxRomResult read_entry(psxrom_disc* disc, const psxrom_entry& entry, Buffer& buffer, size_t& size)
+PsxRomResult read_entry(PsxRomDisc* disc, const psxrom_entry& entry, Buffer& buffer, size_t& size)
 {
     if (entry.is_dir)
         return PSXROM_ERR_FORMAT;
@@ -25,7 +25,7 @@ PsxRomResult read_entry(psxrom_disc* disc, const psxrom_entry& entry, Buffer& bu
     return result;
 }
 
-PsxRomResult read_path(psxrom_disc* disc, const char* path, Buffer& buffer, size_t& size)
+PsxRomResult read_path(PsxRomDisc* disc, const char* path, Buffer& buffer, size_t& size)
 {
     psxrom_entry entry{};
     const PsxRomResult result = psxrom_find(disc, path, &entry);
@@ -59,7 +59,7 @@ float edge(const Point& a, const Point& b, float x, float y)
 }
 }
 
-PsxRomResult load_mmd_preview(psxrom_disc* disc, const ResourceEntry& entry, MmdPreview& preview)
+PsxRomResult load_mmd_preview(PsxRomDisc* disc, const ResourceEntry& entry, MmdPreview& preview)
 {
     preview = {};
     if (entry.is_directory)

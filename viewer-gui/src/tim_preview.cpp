@@ -4,7 +4,7 @@
 #include <limits>
 #include <memory>
 
-PsxRomResult load_tim_preview(psxrom_disc* disc, const ResourceEntry& entry, TimPreview& preview)
+PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimPreview& preview)
 {
     preview = {};
     if (!is_tim_entry(entry))

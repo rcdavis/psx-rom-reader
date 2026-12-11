@@ -19,14 +19,14 @@ static uint32_t rd32(const uint8_t *p)
 /* ---- STR demuxing ---- */
 
 struct psxrom_str {
-    psxrom_disc *disc;
+    PsxRomDisc *disc;
     uint32_t lba;
     uint32_t end;
     uint8_t *buf;
     size_t cap;
 };
 
-PsxRomResult psxrom_str_open(psxrom_disc *d, uint32_t lba, uint32_t count, psxrom_str **out)
+PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, psxrom_str **out)
 {
     psxrom_str *s = calloc(1, sizeof *s);
     if (!s) return PSXROM_ERR_NOMEM;

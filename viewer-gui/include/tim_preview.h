@@ -13,5 +13,5 @@ struct TimPreview
     uint32_t palette_count = 1;
 };
 
-PsxRomResult load_tim_preview(psxrom_disc* disc, const ResourceEntry& entry, TimPreview& preview);
+PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimPreview& preview);
 PsxRomResult decode_tim_preview(const TimPreview& preview, uint32_t palette, std::vector<uint8_t>& rgba);
