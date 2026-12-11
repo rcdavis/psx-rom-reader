@@ -15,7 +15,7 @@ int psxrom_tim_probe(const uint8_t *data, size_t size)
 	return psxrom_tim_parse(data, size, &t) == PSXROM_OK;
 }
 
-psxrom_result psxrom_tim_parse(const uint8_t *data, size_t size, psxrom_tim *out)
+PsxRomResult psxrom_tim_parse(const uint8_t *data, size_t size, psxrom_tim *out)
 {
 	if (size < 12 || rd32(data) != 0x10) return PSXROM_ERR_FORMAT;
 	uint32_t flags = rd32(data + 4);
@@ -72,7 +72,7 @@ static void put15(uint8_t *dst, uint16_t c)
 	dst[3] = c == 0 ? 0 : 255;
 }
 
-psxrom_result psxrom_tim_to_rgba(const psxrom_tim *t, uint32_t clut_index, uint8_t **rgba)
+PsxRomResult psxrom_tim_to_rgba(const psxrom_tim *t, uint32_t clut_index, uint8_t **rgba)
 {
 	if (t->bpp <= 8 && (!t->has_clut || clut_index >= t->num_cluts)) return PSXROM_ERR_RANGE;
 	uint32_t entries = t->has_clut ? t->clut_w : 0;

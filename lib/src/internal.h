@@ -8,7 +8,7 @@
 #include <libchdr/chd.h>
 #endif
 
-struct psxrom_disc {
+struct PsxRomDisc {
 	FILE *f;
 	uint64_t base_offset;
 	uint32_t sector_size;

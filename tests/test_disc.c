@@ -52,7 +52,7 @@ static int make_fixtures(const char *dir)
 	return 0;
 }
 
-static int compare(psxrom_disc *a, psxrom_disc *b, uint32_t offset)
+static int compare(PsxRomDisc *a, PsxRomDisc *b, uint32_t offset)
 {
 	uint8_t x[2048], y[2048];
 	psxrom_raw_sector rx, ry;
@@ -76,7 +76,7 @@ int main(int argc, char **argv)
 {
 	CHECK(argc >= 2);
 	char name[4096];
-	psxrom_disc *raw, *other;
+	PsxRomDisc *raw, *other;
 	if (argc == 2) CHECK(make_fixtures(argv[1]) == 0);
 	path(name, sizeof name, argv[1], "disc.bin");
 	CHECK(psxrom_disc_open(name, &raw) == PSXROM_OK);
