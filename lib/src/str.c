@@ -18,7 +18,7 @@ static uint32_t rd32(const uint8_t *p)
 
 /* ---- STR demuxing ---- */
 
-struct psxrom_str {
+struct PsxRomStr {
     PsxRomDisc *disc;
     uint32_t lba;
     uint32_t end;
@@ -26,9 +26,9 @@ struct psxrom_str {
     size_t cap;
 };
 
-PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, psxrom_str **out)
+PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, PsxRomStr **out)
 {
-    psxrom_str *s = calloc(1, sizeof *s);
+    PsxRomStr *s = calloc(1, sizeof *s);
     if (!s) return PSXROM_ERR_NOMEM;
     s->disc = d;
     s->lba = lba;
@@ -37,14 +37,14 @@ PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, psxrom
     return PSXROM_OK;
 }
 
-void psxrom_str_close(psxrom_str *s)
+void psxrom_str_close(PsxRomStr *s)
 {
     if (!s) return;
     free(s->buf);
     free(s);
 }
 
-PsxRomResult psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame)
+PsxRomResult psxrom_str_next_frame(PsxRomStr *s, psxrom_str_frame *frame)
 {
     PsxRomRawSector sec;
     size_t len = 0;

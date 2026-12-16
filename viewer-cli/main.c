@@ -229,7 +229,7 @@ static PsxRomResult cmd_str_info(PsxRomDisc *d, const char *path)
 {
 	uint32_t lba, count;
 	PsxRomResult r = sector_range(d, path, &lba, &count);
-	psxrom_str *s;
+	PsxRomStr *s;
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
 	psxrom_str_frame f;
 	uint32_t frames = 0, first = 0, last = 0;
@@ -252,7 +252,7 @@ static PsxRomResult cmd_str_frames(PsxRomDisc *d, const char *path, const char *
 {
 	uint32_t lba, count;
 	PsxRomResult r = sector_range(d, path, &lba, &count);
-	psxrom_str *s;
+	PsxRomStr *s;
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
 	if (!single) MKDIR(out);
 
@@ -295,7 +295,7 @@ static uint32_t gcd32(uint32_t a, uint32_t b) { while (b) { uint32_t t = a % b; 
 /* STR files store no frame rate; derive it from the sector distance between frames (150 sectors/s). */
 static PsxRomResult str_timing(PsxRomDisc *d, uint32_t lba, uint32_t count, struct str_timing *t)
 {
-	psxrom_str *s;
+	PsxRomStr *s;
 	PsxRomResult r = psxrom_str_open(d, lba, count, &s);
 	if (r != PSXROM_OK) return r;
 	psxrom_str_frame f;
@@ -367,7 +367,7 @@ static PsxRomResult write_y4m(PsxRomDisc *d, uint32_t lba, uint32_t count,
 	memset(i420, 16, (size_t)t->width * t->height);
 	memset(i420 + (size_t)t->width * t->height, 128, 2 * (size_t)cw * ch);
 
-	psxrom_str *s;
+	PsxRomStr *s;
 	PsxRomResult r = psxrom_str_open(d, lba, count, &s);
 	if (r != PSXROM_OK) { free(i420); return r; }
 

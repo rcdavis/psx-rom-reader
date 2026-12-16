@@ -121,7 +121,7 @@ void psxrom_xa_pcm_free(PsxRomXaPcm *pcm);
 
 /* ---- STR video ---- */
 
-typedef struct psxrom_str psxrom_str;
+typedef struct PsxRomStr PsxRomStr;
 
 typedef struct {
     uint32_t number;        /* frame number stored on disc (usually starts at 1) */
@@ -133,10 +133,10 @@ typedef struct {
 } psxrom_str_frame;
 
 /* Reads frames from the sectors [lba, lba + count), typically a .STR file. */
-PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, psxrom_str **out);
-void psxrom_str_close(psxrom_str *s);
+PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, PsxRomStr **out);
+void psxrom_str_close(PsxRomStr *s);
 /* Returns PSXROM_ERR_NOT_FOUND once no more complete frames remain. */
-PsxRomResult psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame);
+PsxRomResult psxrom_str_next_frame(PsxRomStr *s, psxrom_str_frame *frame);
 
 /* Decodes a version 2 or 3 MDEC frame to RGBA8 (width*height*4 bytes, malloc'd). */
 PsxRomResult psxrom_mdec_decode(const uint8_t *data, size_t size,
