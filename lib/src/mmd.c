@@ -174,7 +174,7 @@ static PsxRomResult read_rest_pose(const uint8_t *anim, size_t size, size_t bone
     return PSXROM_ERR_NOT_FOUND;
 }
 
-static PsxRomResult assemble(const PsxRomTmd *src, const psxrom_dw1_node *nodes, size_t bones,
+static PsxRomResult assemble(const PsxRomTmd *src, const PsxRomDw1Node *nodes, size_t bones,
                               const xform *local, PsxRomTmd *out)
 {
     xform *world = malloc(bones * sizeof *world);
@@ -228,7 +228,7 @@ static PsxRomResult assemble(const PsxRomTmd *src, const psxrom_dw1_node *nodes,
 }
 
 PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
-                               const psxrom_dw1_node *nodes, size_t bone_count, PsxRomTmd *out)
+                               const PsxRomDw1Node *nodes, size_t bone_count, PsxRomTmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 8) return PSXROM_ERR_FORMAT;
@@ -448,7 +448,7 @@ void psxrom_mmd_free(psxrom_mmd_model *m)
     memset(m, 0, sizeof *m);
 }
 
-static int hierarchy_ok(const psxrom_dw1_node *nodes, size_t bones)
+static int hierarchy_ok(const PsxRomDw1Node *nodes, size_t bones)
 {
     for (size_t i = 0; i < bones; i++) {
         size_t cur = i, steps = 0;
@@ -461,7 +461,7 @@ static int hierarchy_ok(const psxrom_dw1_node *nodes, size_t bones)
 }
 
 PsxRomResult psxrom_mmd_load(const uint8_t *data, size_t size,
-                              const psxrom_dw1_node *nodes, size_t bones, psxrom_mmd_model *out)
+                              const PsxRomDw1Node *nodes, size_t bones, psxrom_mmd_model *out)
 {
     memset(out, 0, sizeof *out);
     if (!nodes || !bones || bones > 64 || !hierarchy_ok(nodes, bones)) return PSXROM_ERR_RANGE;

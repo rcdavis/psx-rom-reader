@@ -179,12 +179,12 @@ void psxrom_tmd_free(PsxRomTmd *tmd);
 typedef struct {
     uint8_t object;         /* TMD object drawn by this node, 255 for none */
     uint8_t parent;         /* parent node index, 255 for a root */
-} psxrom_dw1_node;
+} PsxRomDw1Node;
 
 typedef struct {
     char name[9];           /* file name without extension, e.g. "AGUM" */
     uint32_t bone_count;
-    psxrom_dw1_node *nodes;
+    PsxRomDw1Node *nodes;
 } psxrom_dw1_digimon;
 
 /* Reads the Digimon name and skeleton tables from the US executable (SLUS_010.32).
@@ -197,7 +197,7 @@ void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count);
    With nodes, the skeleton is posed using the first animation's initial frame and the
    result is a single object; without nodes the TMD objects are returned unchanged. */
 PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
-                               const psxrom_dw1_node *nodes, size_t bone_count, PsxRomTmd *out);
+                               const PsxRomDw1Node *nodes, size_t bone_count, PsxRomTmd *out);
 
 /* Skeleton and animation data of one MMD, with the TMD objects left unmerged. */
 typedef struct {
@@ -216,7 +216,7 @@ typedef struct {
 
 typedef struct {
     PsxRomTmd tmd;
-    psxrom_dw1_node *nodes;
+    PsxRomDw1Node *nodes;
     size_t bone_count;
     psxrom_mmd_pose *rest;  /* bone_count poses: the first animation's initial frame */
     psxrom_mmd_anim *anims;
@@ -225,7 +225,7 @@ typedef struct {
 
 /* Texture-change and sound events in the animation data are skipped. */
 PsxRomResult psxrom_mmd_load(const uint8_t *data, size_t size,
-                              const psxrom_dw1_node *nodes, size_t bone_count, psxrom_mmd_model *out);
+                              const PsxRomDw1Node *nodes, size_t bone_count, psxrom_mmd_model *out);
 void psxrom_mmd_free(psxrom_mmd_model *m);
 
 /* ---- Digimon World maps (.MAP + .TFS) ----
