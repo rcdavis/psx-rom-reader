@@ -38,7 +38,7 @@ static void face_normal(PsxRomTmdTriangle *t)
 }
 
 static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_t *ent,
-                                  psxrom_tmd_object *obj)
+                                  PsxRomTmdObject *obj)
 {
     uint32_t vert_top = rd32(ent), n_vert = rd32(ent + 4);
     uint32_t norm_top = rd32(ent + 8), n_norm = rd32(ent + 12);

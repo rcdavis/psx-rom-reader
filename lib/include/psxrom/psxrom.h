@@ -162,10 +162,10 @@ typedef struct {
 typedef struct {
     PsxRomTmdTriangle *tris;   /* polygons only; quads are split in two */
     size_t num_tris;
-} psxrom_tmd_object;
+} PsxRomTmdObject;
 
 typedef struct {
-    psxrom_tmd_object *objects;
+    PsxRomTmdObject *objects;
     size_t num_objects;
 } psxrom_tmd;
 

@@ -499,7 +499,7 @@ static int write_obj(const char *path, const psxrom_tmd *t)
 	fputs("# exported by psxview-cli; Y and Z are negated so +Y is up\n", f);
 	size_t base = 1;
 	for (size_t o = 0; o < t->num_objects; o++) {
-		const psxrom_tmd_object *ob = &t->objects[o];
+		const PsxRomTmdObject *ob = &t->objects[o];
 		fprintf(f, "o object%zu\n", o);
 		for (size_t i = 0; i < ob->num_tris; i++)
 			for (int k = 0; k < 3; k++) {
@@ -903,7 +903,7 @@ static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const P
 	int npal = g.tim ? (g.tim->num_cluts < 32 ? (int)g.tim->num_cluts : 32) : 0;
 	int ok = 1;
 	for (size_t o = 0; o < t->num_objects && ok; o++) {
-		const psxrom_tmd_object *ob = &t->objects[o];
+		const PsxRomTmdObject *ob = &t->objects[o];
 		if (!ob->num_tris) continue;
 		struct sbuf prims = {0};
 		int first = 1;

@@ -205,7 +205,7 @@ static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes
     size_t n = 0;
     for (size_t i = 0; i < bones; i++) {
         if (nodes[i].object >= src->num_objects) continue;
-        const psxrom_tmd_object *ob = &src->objects[nodes[i].object];
+        const PsxRomTmdObject *ob = &src->objects[nodes[i].object];
         for (size_t t = 0; t < ob->num_tris; t++, n++) {
             tris[n] = ob->tris[t];
             for (int v = 0; v < 3; v++) {
