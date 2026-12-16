@@ -22,7 +22,7 @@ static uint32_t rd32(const uint8_t *p)
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-static void face_normal(psxrom_tmd_tri *t)
+static void face_normal(PsxRomTmdTriangle *t)
 {
     float a[3], b[3], n[3];
     for (int i = 0; i < 3; i++) {
@@ -38,7 +38,7 @@ static void face_normal(psxrom_tmd_tri *t)
 }
 
 static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_t *ent,
-                                  psxrom_tmd_object *obj)
+                                  PsxRomTmdObject *obj)
 {
     uint32_t vert_top = rd32(ent), n_vert = rd32(ent + 4);
     uint32_t norm_top = rd32(ent + 8), n_norm = rd32(ent + 12);
@@ -90,7 +90,7 @@ static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_
         for (unsigned i = 0; i < cc; i++, q += 4) memcpy(col[i], q, 3);
         if (cc == 1) for (unsigned i = 1; i < 4; i++) memcpy(col[i], col[0], 3);
 
-        psxrom_tmd_vertex pv[4];
+        PsxRomTmdVertex pv[4];
         /* a few game files reference normals past the declared table; recompute those from the geometry */
         int has_normal = nc > 0;
         for (unsigned i = 0; i < vc; i++) {
@@ -117,11 +117,11 @@ static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_
         for (unsigned t = 0; t < (quad ? 2u : 1u); t++) {
             if (obj->num_tris == cap) {
                 cap *= 2;
-                psxrom_tmd_tri *g = realloc(obj->tris, cap * sizeof *g);
+                PsxRomTmdTriangle *g = realloc(obj->tris, cap * sizeof *g);
                 if (!g) { free(obj->tris); obj->tris = NULL; return PSXROM_ERR_NOMEM; }
                 obj->tris = g;
             }
-            psxrom_tmd_tri *tri = &obj->tris[obj->num_tris++];
+            PsxRomTmdTriangle *tri = &obj->tris[obj->num_tris++];
             for (int k = 0; k < 3; k++) tri->v[k] = pv[idx[t][k]];
             tri->textured = (uint8_t)tex;
             tri->double_sided = (flag & 2) != 0;
@@ -140,7 +140,7 @@ bad:
     return PSXROM_ERR_FORMAT;
 }
 
-PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
+PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, PsxRomTmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < HDR_SIZE || rd32(data) != TMD_ID || rd32(data + 4) != 0) return PSXROM_ERR_FORMAT;
@@ -158,7 +158,7 @@ PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
     return PSXROM_OK;
 }
 
-void psxrom_tmd_free(psxrom_tmd *tmd)
+void psxrom_tmd_free(PsxRomTmd *tmd)
 {
     if (!tmd) return;
     for (size_t i = 0; i < tmd->num_objects; i++) free(tmd->objects[i].tris);

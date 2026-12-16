@@ -358,7 +358,7 @@ ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& ent
 
     if (is_tmd || is_mmd)
     {
-        psxrom_tmd tmd{};
+        PsxRomTmd tmd{};
         details.error = is_mmd
             ? psxrom_mmd_parse(buffer.get(), size, nullptr, 0, &tmd)
             : psxrom_tmd_parse(buffer.get(), size, &tmd);

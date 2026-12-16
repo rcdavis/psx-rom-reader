@@ -23,7 +23,7 @@ static uint32_t rd32(const uint8_t *p)
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count)
+void psxrom_dw1_free_digimon(PsxRomDw1Digimon *d, size_t count)
 {
     if (!d) return;
     for (size_t i = 0; i < count; i++) free(d[i].nodes);
@@ -31,7 +31,7 @@ void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count)
 }
 
 PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
-                                      psxrom_dw1_digimon **out, size_t *count)
+                                      PsxRomDw1Digimon **out, size_t *count)
 {
     *out = NULL;
     *count = 0;
@@ -41,7 +41,7 @@ PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
         return PSXROM_ERR_FORMAT;
     if (memcmp(exe + DW1_NAMES, "BOYS", 5) != 0) return PSXROM_ERR_FORMAT;
 
-    psxrom_dw1_digimon *d = calloc(DW1_COUNT, sizeof *d);
+    PsxRomDw1Digimon *d = calloc(DW1_COUNT, sizeof *d);
     if (!d) return PSXROM_ERR_NOMEM;
 
     for (size_t i = 0; i < DW1_COUNT; i++) {
@@ -174,8 +174,8 @@ static PsxRomResult read_rest_pose(const uint8_t *anim, size_t size, size_t bone
     return PSXROM_ERR_NOT_FOUND;
 }
 
-static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes, size_t bones,
-                              const xform *local, psxrom_tmd *out)
+static PsxRomResult assemble(const PsxRomTmd *src, const PsxRomDw1Node *nodes, size_t bones,
+                              const xform *local, PsxRomTmd *out)
 {
     xform *world = malloc(bones * sizeof *world);
     uint8_t *done = calloc(bones, 1);
@@ -200,12 +200,12 @@ static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes
     for (size_t i = 0; i < bones; i++)
         if (nodes[i].object < src->num_objects) total += src->objects[nodes[i].object].num_tris;
 
-    psxrom_tmd_tri *tris = malloc((total ? total : 1) * sizeof *tris);
+    PsxRomTmdTriangle *tris = malloc((total ? total : 1) * sizeof *tris);
     if (!tris) { free(world); return PSXROM_ERR_NOMEM; }
     size_t n = 0;
     for (size_t i = 0; i < bones; i++) {
         if (nodes[i].object >= src->num_objects) continue;
-        const psxrom_tmd_object *ob = &src->objects[nodes[i].object];
+        const PsxRomTmdObject *ob = &src->objects[nodes[i].object];
         for (size_t t = 0; t < ob->num_tris; t++, n++) {
             tris[n] = ob->tris[t];
             for (int v = 0; v < 3; v++) {
@@ -228,14 +228,14 @@ static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes
 }
 
 PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
-                               const psxrom_dw1_node *nodes, size_t bone_count, psxrom_tmd *out)
+                               const PsxRomDw1Node *nodes, size_t bone_count, PsxRomTmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 8) return PSXROM_ERR_FORMAT;
     uint32_t tmd_off = rd32(data), anim_off = rd32(data + 4);
     if (tmd_off < 8 || tmd_off >= size || anim_off > size) return PSXROM_ERR_FORMAT;
 
-    psxrom_tmd tmd;
+    PsxRomTmd tmd;
     PsxRomResult r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &tmd);
     if (r != PSXROM_OK || !nodes || !bone_count) {
         if (r == PSXROM_OK) *out = tmd;
@@ -448,7 +448,7 @@ void psxrom_mmd_free(psxrom_mmd_model *m)
     memset(m, 0, sizeof *m);
 }
 
-static int hierarchy_ok(const psxrom_dw1_node *nodes, size_t bones)
+static int hierarchy_ok(const PsxRomDw1Node *nodes, size_t bones)
 {
     for (size_t i = 0; i < bones; i++) {
         size_t cur = i, steps = 0;
@@ -461,7 +461,7 @@ static int hierarchy_ok(const psxrom_dw1_node *nodes, size_t bones)
 }
 
 PsxRomResult psxrom_mmd_load(const uint8_t *data, size_t size,
-                              const psxrom_dw1_node *nodes, size_t bones, psxrom_mmd_model *out)
+                              const PsxRomDw1Node *nodes, size_t bones, psxrom_mmd_model *out)
 {
     memset(out, 0, sizeof *out);
     if (!nodes || !bones || bones > 64 || !hierarchy_ok(nodes, bones)) return PSXROM_ERR_RANGE;
