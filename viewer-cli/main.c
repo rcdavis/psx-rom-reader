@@ -503,18 +503,18 @@ static int write_obj(const char *path, const psxrom_tmd *t)
 		fprintf(f, "o object%zu\n", o);
 		for (size_t i = 0; i < ob->num_tris; i++)
 			for (int k = 0; k < 3; k++) {
-				const psxrom_tmd_vertex *v = &ob->tris[i].v[k];
+				const PsxRomTmdVertex *v = &ob->tris[i].v[k];
 				fprintf(f, "v %g %g %g %g %g %g\n", v->pos[0], -v->pos[1], -v->pos[2],
 						v->color[0] / 255.0, v->color[1] / 255.0, v->color[2] / 255.0);
 			}
 		for (size_t i = 0; i < ob->num_tris; i++)
 			for (int k = 0; k < 3; k++) {
-				const psxrom_tmd_vertex *v = &ob->tris[i].v[k];
+				const PsxRomTmdVertex *v = &ob->tris[i].v[k];
 				fprintf(f, "vn %g %g %g\n", v->normal[0], -v->normal[1], -v->normal[2]);
 			}
 		for (size_t i = 0; i < ob->num_tris; i++)
 			for (int k = 0; k < 3; k++) {
-				const psxrom_tmd_vertex *v = &ob->tris[i].v[k];
+				const PsxRomTmdVertex *v = &ob->tris[i].v[k];
 				fprintf(f, "vt %g %g\n", v->uv[0] / 256.0, 1.0 - v->uv[1] / 256.0);
 			}
 		for (size_t i = 0; i < ob->num_tris; i++) {
@@ -716,7 +716,7 @@ static void add_primitive(struct gltf *g, struct sbuf *prims, const psxrom_tmd_t
 		size_t off = g->bin.n;
 		for (size_t i = 0; i < ntris; i++)
 			for (int k = 0; k < 3; k++) {
-				const psxrom_tmd_vertex *v = &tris[i].v[k];
+				const PsxRomTmdVertex *v = &tris[i].v[k];
 				if (a == 0) {
 					float p[3] = {v->pos[0], g->flip ? -v->pos[1] : v->pos[1], g->flip ? -v->pos[2] : v->pos[2]};
 					for (int c = 0; c < 3; c++) {

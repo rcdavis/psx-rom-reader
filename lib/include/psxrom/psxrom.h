@@ -149,10 +149,10 @@ typedef struct {
     float normal[3];        /* unit length; face normal when the file has none */
     float uv[2];            /* texel coordinates, 0..255 inside the texture page */
     uint8_t color[3];
-} psxrom_tmd_vertex;
+} PsxRomTmdVertex;
 
 typedef struct {
-    psxrom_tmd_vertex v[3];
+    PsxRomTmdVertex v[3];
     uint8_t textured;
     uint8_t double_sided;
     uint16_t tsb;           /* texture page, mix rate and colour mode */

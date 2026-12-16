@@ -90,7 +90,7 @@ static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_
         for (unsigned i = 0; i < cc; i++, q += 4) memcpy(col[i], q, 3);
         if (cc == 1) for (unsigned i = 1; i < 4; i++) memcpy(col[i], col[0], 3);
 
-        psxrom_tmd_vertex pv[4];
+        PsxRomTmdVertex pv[4];
         /* a few game files reference normals past the declared table; recompute those from the geometry */
         int has_normal = nc > 0;
         for (unsigned i = 0; i < vc; i++) {
