@@ -46,7 +46,7 @@ void psxrom_str_close(psxrom_str *s)
 
 PsxRomResult psxrom_str_next_frame(psxrom_str *s, psxrom_str_frame *frame)
 {
-    psxrom_raw_sector sec;
+    PsxRomRawSector sec;
     size_t len = 0;
     uint32_t cur_frame = 0, expected = 0, demux = 0, first_lba = 0;
     uint16_t width = 0, height = 0;

@@ -298,7 +298,7 @@ PsxRomResult psxrom_disc_read_sector(PsxRomDisc *d, uint32_t lba, uint8_t out[20
 
 int psxrom_disc_has_raw(const PsxRomDisc *d) { return d->has_subheader; }
 
-PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, psxrom_raw_sector *out)
+PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, PsxRomRawSector *out)
 {
     if (lba >= d->sectors) return PSXROM_ERR_RANGE;
     memset(out, 0, sizeof *out);

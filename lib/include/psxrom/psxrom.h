@@ -41,12 +41,12 @@ typedef struct {
     uint8_t coding;     /* XA audio coding info */
     uint32_t data_size; /* 2048 (form 1) or 2324 (form 2) */
     uint8_t data[2324];
-} psxrom_raw_sector;
+} PsxRomRawSector;
 
 /* 1 when the image keeps Mode 2 subheaders, required for XA audio. */
 int psxrom_disc_has_raw(const PsxRomDisc *d);
 /* On cooked 2048-byte images a data sector (submode 0x08) is synthesized. */
-PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, psxrom_raw_sector *out);
+PsxRomResult psxrom_disc_read_raw(PsxRomDisc *d, uint32_t lba, PsxRomRawSector *out);
 
 /* ---- ISO9660 filesystem ---- */
 

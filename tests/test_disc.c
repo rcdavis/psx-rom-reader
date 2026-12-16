@@ -55,7 +55,7 @@ static int make_fixtures(const char *dir)
 static int compare(PsxRomDisc *a, PsxRomDisc *b, uint32_t offset)
 {
 	uint8_t x[2048], y[2048];
-	psxrom_raw_sector rx, ry;
+	PsxRomRawSector rx, ry;
 	uint32_t n = psxrom_disc_sector_count(b);
 	CHECK(psxrom_disc_has_raw(a) && psxrom_disc_has_raw(b));
 	for (uint32_t i = 0; i < n; i++) {
