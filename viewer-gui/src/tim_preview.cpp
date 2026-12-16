@@ -22,7 +22,7 @@ PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimP
     if (result != PSXROM_OK)
         return result;
 
-    psxrom_tim tim{};
+    PsxRomTim tim{};
     const PsxRomResult parsed = psxrom_tim_parse(buffer.get(), size, &tim);
     if (parsed != PSXROM_OK)
         return parsed;
@@ -37,7 +37,7 @@ PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimP
 PsxRomResult decode_tim_preview(const TimPreview& preview, uint32_t palette, std::vector<uint8_t>& rgba)
 {
     rgba.clear();
-    psxrom_tim tim{};
+    PsxRomTim tim{};
     PsxRomResult result = psxrom_tim_parse(preview.data.data(), preview.data.size(), &tim);
     if (result != PSXROM_OK)
         return result;

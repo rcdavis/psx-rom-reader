@@ -82,12 +82,12 @@ typedef struct {
 	const uint8_t *clut;     /* points into the input buffer */
 	const uint8_t *pixels;
 	size_t pixels_size;
-} psxrom_tim;
+} PsxRomTim;
 
-PsxRomResult psxrom_tim_parse(const uint8_t *data, size_t size, psxrom_tim *out);
+PsxRomResult psxrom_tim_parse(const uint8_t *data, size_t size, PsxRomTim *out);
 /* Converts to RGBA8 (width*height*4 bytes, malloc'd). Transparent when color == 0
  * for paletted/16-bit images, or STP-aware alpha is ignored. */
-PsxRomResult psxrom_tim_to_rgba(const psxrom_tim *t, uint32_t clut_index, uint8_t **rgba);
+PsxRomResult psxrom_tim_to_rgba(const PsxRomTim *t, uint32_t clut_index, uint8_t **rgba);
 /* Heuristic: does the buffer look like a TIM? */
 int psxrom_tim_probe(const uint8_t *data, size_t size);
 
@@ -266,7 +266,7 @@ typedef struct {
     uint16_t num_instances;
     psxrom_map_instance *instances;
     size_t num_images;          /* embedded TIMs: 8bpp ones hold sprite pixels, 4bpp ones too */
-    psxrom_tim *images;
+    PsxRomTim *images;
     uint8_t collision[100][100];
     uint8_t *data;              /* copy of the file; images point into it */
 } psxrom_map;

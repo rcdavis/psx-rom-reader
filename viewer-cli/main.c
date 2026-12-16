@@ -121,7 +121,7 @@ static int cb_extract(const PsxRomEntry *e, void *u)
 	return 0;
 }
 
-static void describe_tim(const psxrom_tim *t)
+static void describe_tim(const PsxRomTim *t)
 {
 	printf("TIM %ux%u %u-bpp, vram (%u,%u)", t->width, t->height, t->bpp, t->img_x, t->img_y);
 	if (t->has_clut)
@@ -136,7 +136,7 @@ static int cb_tims(const PsxRomEntry *e, void *u)
 	if (e->is_dir || e->size < 20) return 0;
 	uint8_t *data; size_t n;
 	if (psxrom_read_file(c->d, e, &data, &n) != PSXROM_OK) return 0;
-	psxrom_tim t;
+	PsxRomTim t;
 	if (psxrom_tim_parse(data, n, &t) == PSXROM_OK) {
 		printf("%s: ", e->path);
 		describe_tim(&t);
@@ -649,7 +649,7 @@ struct gltf {
 	size_t nviews, naccs, nmesh, nmat, nimg;
 	int binary;
 	int flip;               /* negate Y and Z in the vertex data (otherwise a parent node does it) */
-	const psxrom_tim *tim;
+	const PsxRomTim *tim;
 	int mat_of[32];
 };
 
@@ -885,7 +885,7 @@ static void build_animations(struct gltf *g, const psxrom_mmd_model *m)
 /* One mesh per TMD object; Y and Z are negated so +Y is up (a proper rotation, so winding is kept).
  * With a TIM, triangles are split per palette and textured; palette = CLUT row - the TIM's CLUT row.
  * With a skeleton, objects become bone nodes and the animations are exported. */
-static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const psxrom_tim *tim,
+static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const PsxRomTim *tim,
 					  const psxrom_mmd_model *skel)
 {
 	struct gltf g = {0};
@@ -996,7 +996,7 @@ static int ext_is(const char *path, const char *ext)
 	return 1;
 }
 
-static int write_model_skel(const char *path, const psxrom_tmd *t, const psxrom_tim *tim,
+static int write_model_skel(const char *path, const psxrom_tmd *t, const PsxRomTim *tim,
 							const psxrom_mmd_model *skel)
 {
 	if (ext_is(path, ".glb")) return write_gltf(path, t, 1, tim, skel);
@@ -1004,7 +1004,7 @@ static int write_model_skel(const char *path, const psxrom_tmd *t, const psxrom_
 	return write_obj(path, t);
 }
 
-static int write_model(const char *path, const psxrom_tmd *t, const psxrom_tim *tim)
+static int write_model(const char *path, const psxrom_tmd *t, const PsxRomTim *tim)
 {
 	return write_model_skel(path, t, tim, NULL);
 }
@@ -1102,8 +1102,8 @@ static PsxRomResult dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 	if (r != PSXROM_OK) return r;
 	const psxrom_tmd *tmd = skel ? &model.tmd : &t;
 
-	psxrom_tim tim;
-	const psxrom_tim *tp = NULL;
+	PsxRomTim tim;
+	const PsxRomTim *tp = NULL;
 	if ((i + 1) * DW1_TIM_SIZE <= c->alltim_size &&
 		psxrom_tim_parse(c->alltim + i * DW1_TIM_SIZE, DW1_TIM_SIZE, &tim) == PSXROM_OK)
 		tp = &tim;
@@ -1416,7 +1416,7 @@ int main(int argc, char **argv)
 		uint8_t *data; size_t n;
 		if ((r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
-			psxrom_tim t;
+			PsxRomTim t;
 			uint8_t *rgba;
 			if ((r = psxrom_tim_parse(data, n, &t)) == PSXROM_OK) {
 				describe_tim(&t);

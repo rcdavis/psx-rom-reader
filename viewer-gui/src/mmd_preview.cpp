@@ -123,7 +123,7 @@ PsxRomResult load_mmd_preview(PsxRomDisc* disc, const ResourceEntry& entry, MmdP
         Buffer alltim(nullptr, &std::free);
         size_t alltim_size = 0;
         result = read_path(disc, "/CHDAT/ALLTIM.TIM", alltim, alltim_size);
-        psxrom_tim tim{};
+        PsxRomTim tim{};
         if (result == PSXROM_OK)
         {
             if (index >= alltim_size / tim_size)

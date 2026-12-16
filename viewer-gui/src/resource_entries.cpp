@@ -373,7 +373,7 @@ ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& ent
         return details;
     }
 
-    psxrom_tim tim{};
+    PsxRomTim tim{};
     details.error = psxrom_tim_parse(buffer.get(), size, &tim);
     if (details.error != PSXROM_OK)
         return details;

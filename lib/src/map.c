@@ -161,7 +161,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
         n = 256;
     }
     for (size_t i = 0; i < m->num_images; i++) {
-        const psxrom_tim *im = &m->images[i];
+        const PsxRomTim *im = &m->images[i];
         if (im->bpp != 8 || !im->has_clut || im->clut_y == 480 || y < im->clut_y || y >= im->clut_y + im->clut_h)
             continue;
         n = im->clut_w < 256 ? im->clut_w : 256;
@@ -169,7 +169,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
     }
     if (y == 486) {
         for (size_t i = 0; i < m->num_images; i++) {
-            const psxrom_tim *im = &m->images[i];
+            const PsxRomTim *im = &m->images[i];
             if (im->bpp != 4 || !im->has_clut) continue;
             n = 0;
             for (uint32_t p = 0; p < im->clut_h && n + 16 <= 256; p++)
@@ -202,10 +202,10 @@ PsxRomResult psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t, 
 
     /* Texture pages start at VRAM x = 384; the last image covering the texel wins, 4bpp after 8bpp. */
     uint32_t px = 384 + o->uv_x / (is4 ? 4 : 2);
-    const psxrom_tim *im = NULL;
+    const PsxRomTim *im = NULL;
     for (int pass = 0; pass < 2; pass++)
         for (size_t i = 0; i < m->num_images; i++) {
-            const psxrom_tim *c = &m->images[i];
+            const PsxRomTim *c = &m->images[i];
             if (c->bpp != (pass ? 4u : 8u)) continue;
             uint32_t words = c->width / (c->bpp == 4 ? 4 : 2);
             if (px >= c->img_x && px < c->img_x + words && o->uv_y >= c->img_y && o->uv_y < c->img_y + c->height) im = c;
