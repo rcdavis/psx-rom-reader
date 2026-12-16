@@ -41,7 +41,7 @@ int main()
     frame();
     io.AddMousePosEvent(preview_pos.x + 220, preview_pos.y + 110);
     frame();
-    CHECK(rotated && yaw != 0 && pitch != 0);
+    CHECK(rotated && yaw > 0 && pitch < 0);
     CHECK(window_pos.x == original.x && window_pos.y == original.y);
     io.AddMouseButtonEvent(0, false);
     frame();
