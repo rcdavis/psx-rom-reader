@@ -100,7 +100,7 @@ static PsxRomResult iterate_dir(PsxRomDisc *d, const PsxRomEntry *dir, dir_fn fn
 
 struct walk_ctx {
 	PsxRomDisc *d;
-	psxrom_walk_cb cb;
+	PsxRomWalkCallback cb;
 	void *user;
 	int depth;
 	int stopped;
@@ -121,7 +121,7 @@ static int walk_fn(const PsxRomEntry *e, void *user)
 	return 0;
 }
 
-PsxRomResult psxrom_walk(PsxRomDisc *d, psxrom_walk_cb cb, void *user)
+PsxRomResult psxrom_walk(PsxRomDisc *d, PsxRomWalkCallback cb, void *user)
 {
 	PsxRomEntry root;
 	PsxRomResult r = read_root(d, &root);

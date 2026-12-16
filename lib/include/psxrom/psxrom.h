@@ -59,9 +59,9 @@ typedef struct {
 } PsxRomEntry;
 
 /* Return non-zero to stop iteration. */
-typedef int (*psxrom_walk_cb)(const PsxRomEntry *e, void *user);
+typedef int (*PsxRomWalkCallback)(const PsxRomEntry *e, void *user);
 
-PsxRomResult psxrom_walk(PsxRomDisc *d, psxrom_walk_cb cb, void *user);
+PsxRomResult psxrom_walk(PsxRomDisc *d, PsxRomWalkCallback cb, void *user);
 PsxRomResult psxrom_find(PsxRomDisc *d, const char *path, PsxRomEntry *out);
 /* Allocates *data (free with free()). */
 PsxRomResult psxrom_read_file(PsxRomDisc *d, const PsxRomEntry *e,
