@@ -492,7 +492,7 @@ static PsxRomResult cmd_str_convert(PsxRomDisc *d, const char *path, const char 
 }
 
 /* Returns 1 and sets *r when cmd is a media (XA/STR) command. */
-static int write_obj(const char *path, const psxrom_tmd *t)
+static int write_obj(const char *path, const PsxRomTmd *t)
 {
 	FILE *f = fopen(path, "w");
 	if (!f) return 0;
@@ -885,7 +885,7 @@ static void build_animations(struct gltf *g, const psxrom_mmd_model *m)
 /* One mesh per TMD object; Y and Z are negated so +Y is up (a proper rotation, so winding is kept).
  * With a TIM, triangles are split per palette and textured; palette = CLUT row - the TIM's CLUT row.
  * With a skeleton, objects become bone nodes and the animations are exported. */
-static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const PsxRomTim *tim,
+static int write_gltf(const char *path, const PsxRomTmd *t, int binary, const PsxRomTim *tim,
 					  const psxrom_mmd_model *skel)
 {
 	struct gltf g = {0};
@@ -996,7 +996,7 @@ static int ext_is(const char *path, const char *ext)
 	return 1;
 }
 
-static int write_model_skel(const char *path, const psxrom_tmd *t, const PsxRomTim *tim,
+static int write_model_skel(const char *path, const PsxRomTmd *t, const PsxRomTim *tim,
 							const psxrom_mmd_model *skel)
 {
 	if (ext_is(path, ".glb")) return write_gltf(path, t, 1, tim, skel);
@@ -1004,12 +1004,12 @@ static int write_model_skel(const char *path, const psxrom_tmd *t, const PsxRomT
 	return write_obj(path, t);
 }
 
-static int write_model(const char *path, const psxrom_tmd *t, const PsxRomTim *tim)
+static int write_model(const char *path, const PsxRomTmd *t, const PsxRomTim *tim)
 {
 	return write_model_skel(path, t, tim, NULL);
 }
 
-static void describe_tmd(const psxrom_tmd *t)
+static void describe_tmd(const PsxRomTmd *t)
 {
 	size_t total = 0;
 	for (size_t o = 0; o < t->num_objects; o++) total += t->objects[o].num_tris;
@@ -1028,7 +1028,7 @@ static int cb_tmd(const PsxRomEntry *e, void *u)
 	size_t len = strlen(e->path);
 	if (e->is_dir || len < 4 || !has_tmd_ext(e->path + len - 4)) return 0;
 	uint8_t *data; size_t n;
-	psxrom_tmd t;
+	PsxRomTmd t;
 	PsxRomResult r = psxrom_read_file(c->d, e, &data, &n);
 	if (r == PSXROM_OK) {
 		r = psxrom_tmd_parse(data, n, &t);
@@ -1092,7 +1092,7 @@ static PsxRomResult dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 	if (r == PSXROM_OK) r = psxrom_read_file(c->d, &e, &data, &n);
 	if (r != PSXROM_OK) return r;
 
-	psxrom_tmd t;
+	PsxRomTmd t;
 	psxrom_mmd_model model;
 	int skel = (ext_is(out, ".glb") || ext_is(out, ".gltf")) && dg->bone_count > 0 &&
 			   psxrom_mmd_load(data, n, dg->nodes, dg->bone_count, &model) == PSXROM_OK;
@@ -1100,7 +1100,7 @@ static PsxRomResult dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 	else r = psxrom_mmd_parse(data, n, dg->nodes, dg->bone_count, &t);
 	free(data);
 	if (r != PSXROM_OK) return r;
-	const psxrom_tmd *tmd = skel ? &model.tmd : &t;
+	const PsxRomTmd *tmd = skel ? &model.tmd : &t;
 
 	PsxRomTim tim;
 	const PsxRomTim *tp = NULL;
@@ -1256,7 +1256,7 @@ static int media_command(PsxRomDisc *d, int argc, char **argv, PsxRomResult *r)
 		uint8_t *data; size_t n;
 		if ((*r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(*r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
-			psxrom_tmd t;
+			PsxRomTmd t;
 			if ((*r = psxrom_tmd_parse(data, n, &t)) == PSXROM_OK) {
 				describe_tmd(&t);
 				if (argc >= 5 && !write_model(argv[4], &t, NULL)) *r = PSXROM_ERR_IO;

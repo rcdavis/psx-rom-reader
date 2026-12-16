@@ -174,8 +174,8 @@ static PsxRomResult read_rest_pose(const uint8_t *anim, size_t size, size_t bone
     return PSXROM_ERR_NOT_FOUND;
 }
 
-static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes, size_t bones,
-                              const xform *local, psxrom_tmd *out)
+static PsxRomResult assemble(const PsxRomTmd *src, const psxrom_dw1_node *nodes, size_t bones,
+                              const xform *local, PsxRomTmd *out)
 {
     xform *world = malloc(bones * sizeof *world);
     uint8_t *done = calloc(bones, 1);
@@ -228,14 +228,14 @@ static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes
 }
 
 PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
-                               const psxrom_dw1_node *nodes, size_t bone_count, psxrom_tmd *out)
+                               const psxrom_dw1_node *nodes, size_t bone_count, PsxRomTmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 8) return PSXROM_ERR_FORMAT;
     uint32_t tmd_off = rd32(data), anim_off = rd32(data + 4);
     if (tmd_off < 8 || tmd_off >= size || anim_off > size) return PSXROM_ERR_FORMAT;
 
-    psxrom_tmd tmd;
+    PsxRomTmd tmd;
     PsxRomResult r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &tmd);
     if (r != PSXROM_OK || !nodes || !bone_count) {
         if (r == PSXROM_OK) *out = tmd;

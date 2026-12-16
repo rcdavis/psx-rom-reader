@@ -140,7 +140,7 @@ bad:
     return PSXROM_ERR_FORMAT;
 }
 
-PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
+PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, PsxRomTmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < HDR_SIZE || rd32(data) != TMD_ID || rd32(data + 4) != 0) return PSXROM_ERR_FORMAT;
@@ -158,7 +158,7 @@ PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
     return PSXROM_OK;
 }
 
-void psxrom_tmd_free(psxrom_tmd *tmd)
+void psxrom_tmd_free(PsxRomTmd *tmd)
 {
     if (!tmd) return;
     for (size_t i = 0; i < tmd->num_objects; i++) free(tmd->objects[i].tris);

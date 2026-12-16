@@ -103,7 +103,7 @@ PsxRomResult load_mmd_preview(PsxRomDisc* disc, const ResourceEntry& entry, MmdP
     else if (!model->bone_count)
         warning(preview, "Model has no skeleton; showing unposed geometry.");
 
-    psxrom_tmd tmd{};
+    PsxRomTmd tmd{};
     result = psxrom_mmd_parse(data.get(), size, model ? model->nodes : nullptr,
                               model ? model->bone_count : 0, &tmd);
     if (result == PSXROM_OK)

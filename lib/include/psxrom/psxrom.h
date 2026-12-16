@@ -167,12 +167,12 @@ typedef struct {
 typedef struct {
     PsxRomTmdObject *objects;
     size_t num_objects;
-} psxrom_tmd;
+} PsxRomTmd;
 
 /* Parses a standard TMD (id 0x41, offsets relative to the object table).
    Lines and sprites are skipped. Free the result with psxrom_tmd_free. */
-PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out);
-void psxrom_tmd_free(psxrom_tmd *tmd);
+PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, PsxRomTmd *out);
+void psxrom_tmd_free(PsxRomTmd *tmd);
 
 /* ---- Digimon World models (.MMD) ---- */
 
@@ -197,7 +197,7 @@ void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count);
    With nodes, the skeleton is posed using the first animation's initial frame and the
    result is a single object; without nodes the TMD objects are returned unchanged. */
 PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
-                               const psxrom_dw1_node *nodes, size_t bone_count, psxrom_tmd *out);
+                               const psxrom_dw1_node *nodes, size_t bone_count, PsxRomTmd *out);
 
 /* Skeleton and animation data of one MMD, with the TMD objects left unmerged. */
 typedef struct {
@@ -215,7 +215,7 @@ typedef struct {
 } psxrom_mmd_anim;
 
 typedef struct {
-    psxrom_tmd tmd;
+    PsxRomTmd tmd;
     psxrom_dw1_node *nodes;
     size_t bone_count;
     psxrom_mmd_pose *rest;  /* bone_count poses: the first animation's initial frame */
