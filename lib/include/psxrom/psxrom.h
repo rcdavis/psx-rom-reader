@@ -185,13 +185,13 @@ typedef struct {
     char name[9];           /* file name without extension, e.g. "AGUM" */
     uint32_t bone_count;
     PsxRomDw1Node *nodes;
-} psxrom_dw1_digimon;
+} PsxRomDw1Digimon;
 
 /* Reads the Digimon name and skeleton tables from the US executable (SLUS_010.32).
    Entry i uses /CHDAT/MMD<i/30>/<name>.MMD and the i-th 0x4800-byte TIM of /CHDAT/ALLTIM.TIM. */
 PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
-                                      psxrom_dw1_digimon **out, size_t *count);
-void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count);
+                                      PsxRomDw1Digimon **out, size_t *count);
+void psxrom_dw1_free_digimon(PsxRomDw1Digimon *d, size_t count);
 
 /* An MMD is [tmd offset][animation offset] followed by a TMD and the animation data.
    With nodes, the skeleton is posed using the first animation's initial frame and the

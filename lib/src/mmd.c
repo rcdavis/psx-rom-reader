@@ -23,7 +23,7 @@ static uint32_t rd32(const uint8_t *p)
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count)
+void psxrom_dw1_free_digimon(PsxRomDw1Digimon *d, size_t count)
 {
     if (!d) return;
     for (size_t i = 0; i < count; i++) free(d[i].nodes);
@@ -31,7 +31,7 @@ void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count)
 }
 
 PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
-                                      psxrom_dw1_digimon **out, size_t *count)
+                                      PsxRomDw1Digimon **out, size_t *count)
 {
     *out = NULL;
     *count = 0;
@@ -41,7 +41,7 @@ PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
         return PSXROM_ERR_FORMAT;
     if (memcmp(exe + DW1_NAMES, "BOYS", 5) != 0) return PSXROM_ERR_FORMAT;
 
-    psxrom_dw1_digimon *d = calloc(DW1_COUNT, sizeof *d);
+    PsxRomDw1Digimon *d = calloc(DW1_COUNT, sizeof *d);
     if (!d) return PSXROM_ERR_NOMEM;
 
     for (size_t i = 0; i < DW1_COUNT; i++) {

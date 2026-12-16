@@ -1050,7 +1050,7 @@ static int cb_tmd(const PsxRomEntry *e, void *u)
 
 struct dw1_ctx {
 	PsxRomDisc *d;
-	psxrom_dw1_digimon *table;
+	PsxRomDw1Digimon *table;
 	size_t count;
 	uint8_t *alltim;
 	size_t alltim_size;
@@ -1082,7 +1082,7 @@ static void dw1_close(struct dw1_ctx *c)
 
 static PsxRomResult dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 {
-	const psxrom_dw1_digimon *dg = &c->table[i];
+	const PsxRomDw1Digimon *dg = &c->table[i];
 	char path[64];
 	snprintf(path, sizeof path, "/CHDAT/MMD%zu/%s.MMD", i / 30, dg->name);
 	PsxRomEntry e;

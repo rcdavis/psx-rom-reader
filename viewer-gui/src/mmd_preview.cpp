@@ -75,7 +75,7 @@ PsxRomResult load_mmd_preview(PsxRomDisc* disc, const ResourceEntry& entry, MmdP
 
     Buffer exe(nullptr, &std::free);
     size_t exe_size = 0;
-    psxrom_dw1_digimon* table = nullptr;
+    PsxRomDw1Digimon* table = nullptr;
     size_t count = 0;
     result = read_path(disc, "/SLUS_010.32", exe, exe_size);
     if (result == PSXROM_OK)
@@ -97,7 +97,7 @@ PsxRomResult load_mmd_preview(PsxRomDisc* disc, const ResourceEntry& entry, MmdP
     else
         warning(preview, std::string("Skeleton table unavailable: ") + psxrom_strerror(result) + ".");
 
-    const psxrom_dw1_digimon* model = index < count ? &table[index] : nullptr;
+    const PsxRomDw1Digimon* model = index < count ? &table[index] : nullptr;
     if (!model)
         warning(preview, "No matching Digimon World skeleton; showing unposed geometry.");
     else if (!model->bone_count)
