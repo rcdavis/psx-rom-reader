@@ -12,7 +12,7 @@ PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimP
     if (entry.size > std::numeric_limits<uint32_t>::max() - 2047)
         return PSXROM_ERR_RANGE;
 
-    psxrom_entry file{};
+    PsxRomEntry file{};
     file.lba = entry.lba;
     file.size = entry.size;
     uint8_t* raw = nullptr;

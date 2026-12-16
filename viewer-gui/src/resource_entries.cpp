@@ -16,7 +16,7 @@ struct CollectContext
     bool invalid = false;
 };
 
-int collect_entry(const psxrom_entry* entry, void* user)
+int collect_entry(const PsxRomEntry* entry, void* user)
 {
     auto& context = *static_cast<CollectContext*>(user);
     auto& levels = context.levels;
@@ -300,7 +300,7 @@ ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& ent
         return details;
     }
 
-    psxrom_entry file{};
+    PsxRomEntry file{};
     file.lba = entry.lba;
     file.size = entry.size;
     uint8_t* data = nullptr;

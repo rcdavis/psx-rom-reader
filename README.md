@@ -65,7 +65,7 @@ The library can also be configured directly with `cmake -S lib -B build-lib`. Fo
 ```c
 #include <psxrom/psxrom.h>
 PsxRomDisc *d; psxrom_disc_open("game.bin", &d);
-psxrom_entry e; psxrom_find(d, "/SYSTEM.CNF", &e);
+PsxRomEntry e; psxrom_find(d, "/SYSTEM.CNF", &e);
 uint8_t *data; size_t n; psxrom_read_file(d, &e, &data, &n);
 ```
 

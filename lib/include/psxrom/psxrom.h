@@ -56,15 +56,15 @@ typedef struct {
 	uint32_t lba;
 	uint32_t size;
 	int is_dir;
-} psxrom_entry;
+} PsxRomEntry;
 
 /* Return non-zero to stop iteration. */
-typedef int (*psxrom_walk_cb)(const psxrom_entry *e, void *user);
+typedef int (*psxrom_walk_cb)(const PsxRomEntry *e, void *user);
 
 PsxRomResult psxrom_walk(PsxRomDisc *d, psxrom_walk_cb cb, void *user);
-PsxRomResult psxrom_find(PsxRomDisc *d, const char *path, psxrom_entry *out);
+PsxRomResult psxrom_find(PsxRomDisc *d, const char *path, PsxRomEntry *out);
 /* Allocates *data (free with free()). */
-PsxRomResult psxrom_read_file(PsxRomDisc *d, const psxrom_entry *e,
+PsxRomResult psxrom_read_file(PsxRomDisc *d, const PsxRomEntry *e,
 							   uint8_t **data, size_t *size);
 /* Copies the volume label (trimmed) into out. */
 PsxRomResult psxrom_volume_label(PsxRomDisc *d, char *out, size_t out_size);
