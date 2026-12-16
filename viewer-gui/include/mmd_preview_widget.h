@@ -11,7 +11,7 @@ inline bool draw_mmd_preview_image(ImTextureID texture, float side, float& yaw, 
     {
         const ImVec2 delta = ImGui::GetIO().MouseDelta;
         yaw += delta.x * 0.01f;
-        pitch += delta.y * 0.01f;
+        pitch -= delta.y * 0.01f;
         return true;
     }
     return false;
