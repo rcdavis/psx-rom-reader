@@ -265,11 +265,11 @@ int main(int argc, char* argv[])
             CHECK(visible_pixels > 0);
 
             MmdPreview overlap;
-            psxrom_tmd_tri back{};
+            PsxRomTmdTriangle back{};
             back.v[0].pos[0] = -10; back.v[0].pos[1] = -10;
             back.v[1].pos[0] = 10; back.v[1].pos[1] = -10;
             back.v[2].pos[1] = 10;
-            psxrom_tmd_tri front = back;
+            PsxRomTmdTriangle front = back;
             for (int i = 0; i < 3; ++i)
             {
                 back.v[i].color[2] = 255;

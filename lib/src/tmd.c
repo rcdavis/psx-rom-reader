@@ -22,7 +22,7 @@ static uint32_t rd32(const uint8_t *p)
     return (uint32_t)p[0] | ((uint32_t)p[1] << 8) | ((uint32_t)p[2] << 16) | ((uint32_t)p[3] << 24);
 }
 
-static void face_normal(psxrom_tmd_tri *t)
+static void face_normal(PsxRomTmdTriangle *t)
 {
     float a[3], b[3], n[3];
     for (int i = 0; i < 3; i++) {
@@ -117,11 +117,11 @@ static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_
         for (unsigned t = 0; t < (quad ? 2u : 1u); t++) {
             if (obj->num_tris == cap) {
                 cap *= 2;
-                psxrom_tmd_tri *g = realloc(obj->tris, cap * sizeof *g);
+                PsxRomTmdTriangle *g = realloc(obj->tris, cap * sizeof *g);
                 if (!g) { free(obj->tris); obj->tris = NULL; return PSXROM_ERR_NOMEM; }
                 obj->tris = g;
             }
-            psxrom_tmd_tri *tri = &obj->tris[obj->num_tris++];
+            PsxRomTmdTriangle *tri = &obj->tris[obj->num_tris++];
             for (int k = 0; k < 3; k++) tri->v[k] = pv[idx[t][k]];
             tri->textured = (uint8_t)tex;
             tri->double_sided = (flag & 2) != 0;

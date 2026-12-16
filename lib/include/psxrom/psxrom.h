@@ -157,10 +157,10 @@ typedef struct {
     uint8_t double_sided;
     uint16_t tsb;           /* texture page, mix rate and colour mode */
     uint16_t clut;          /* palette position in VRAM */
-} psxrom_tmd_tri;
+} PsxRomTmdTriangle;
 
 typedef struct {
-    psxrom_tmd_tri *tris;   /* polygons only; quads are split in two */
+    PsxRomTmdTriangle *tris;   /* polygons only; quads are split in two */
     size_t num_tris;
 } psxrom_tmd_object;
 

@@ -701,7 +701,7 @@ static int get_material(struct gltf *g, int palette)
 }
 
 /* Appends one primitive (JSON) for a list of triangles. */
-static void add_primitive(struct gltf *g, struct sbuf *prims, const psxrom_tmd_tri *tris, size_t ntris,
+static void add_primitive(struct gltf *g, struct sbuf *prims, const PsxRomTmdTriangle *tris, size_t ntris,
 						  int material, int first)
 {
 	size_t count = ntris * 3;
@@ -908,7 +908,7 @@ static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const P
 		struct sbuf prims = {0};
 		int first = 1;
 		for (int key = -1; key < npal; key++) {
-			psxrom_tmd_tri *sel = malloc(ob->num_tris * sizeof *sel);
+			PsxRomTmdTriangle *sel = malloc(ob->num_tris * sizeof *sel);
 			size_t n = 0;
 			if (!sel) { ok = 0; break; }
 			for (size_t i = 0; i < ob->num_tris; i++) {

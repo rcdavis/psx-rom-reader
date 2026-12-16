@@ -200,7 +200,7 @@ static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes
     for (size_t i = 0; i < bones; i++)
         if (nodes[i].object < src->num_objects) total += src->objects[nodes[i].object].num_tris;
 
-    psxrom_tmd_tri *tris = malloc((total ? total : 1) * sizeof *tris);
+    PsxRomTmdTriangle *tris = malloc((total ? total : 1) * sizeof *tris);
     if (!tris) { free(world); return PSXROM_ERR_NOMEM; }
     size_t n = 0;
     for (size_t i = 0; i < bones; i++) {

@@ -7,7 +7,7 @@
 
 struct MmdPreview
 {
-    std::vector<psxrom_tmd_tri> triangles;
+    std::vector<PsxRomTmdTriangle> triangles;
     std::vector<std::vector<uint8_t>> palettes;
     uint32_t texture_width = 0;
     uint32_t texture_height = 0;
