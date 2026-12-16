@@ -12,7 +12,7 @@ static int is_audio(const PsxRomRawSector *s)
     return (s->submode & SUBMODE_AUDIO) && s->data_size >= GROUPS_PER_SECTOR * 128;
 }
 
-static void fill_info(psxrom_xa_stream *st, const PsxRomRawSector *s, uint32_t lba)
+static void fill_info(PsxRomXaStream *st, const PsxRomRawSector *s, uint32_t lba)
 {
     st->file = s->file;
     st->channel = s->channel;
@@ -24,10 +24,10 @@ static void fill_info(psxrom_xa_stream *st, const PsxRomRawSector *s, uint32_t l
 }
 
 PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
-                             psxrom_xa_stream **streams, size_t *num_streams)
+                             PsxRomXaStream **streams, size_t *num_streams)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;
-    psxrom_xa_stream *list = NULL;
+    PsxRomXaStream *list = NULL;
     size_t n = 0, cap = 0;
     PsxRomRawSector s;
 
@@ -42,7 +42,7 @@ PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
         if (k == n) {
             if (n == cap) {
                 size_t ncap = cap ? cap * 2 : 16;
-                psxrom_xa_stream *p = realloc(list, ncap * sizeof *list);
+                PsxRomXaStream *p = realloc(list, ncap * sizeof *list);
                 if (!p) { free(list); return PSXROM_ERR_NOMEM; }
                 list = p;
                 cap = ncap;

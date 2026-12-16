@@ -102,7 +102,7 @@ typedef struct {
     uint32_t bits;          /* 4 or 8 */
     uint32_t sectors;
     uint32_t first_lba;
-} psxrom_xa_stream;
+} PsxRomXaStream;
 
 typedef struct {
     int16_t *samples;       /* interleaved */
@@ -113,7 +113,7 @@ typedef struct {
 
 /* Lists the XA audio file/channel streams within [lba, lba + count). Free *streams with free(). */
 PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
-                             psxrom_xa_stream **streams, size_t *num_streams);
+                             PsxRomXaStream **streams, size_t *num_streams);
 /* Decodes one file/channel within [lba, lba + count). Release with psxrom_xa_pcm_free(). */
 PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
                                uint8_t file, uint8_t channel, psxrom_xa_pcm *out);

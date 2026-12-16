@@ -197,7 +197,7 @@ static PsxRomResult sector_range(PsxRomDisc *d, const char *path, uint32_t *lba,
 	return PSXROM_OK;
 }
 
-static void print_xa_stream(const psxrom_xa_stream *s)
+static void print_xa_stream(const PsxRomXaStream *s)
 {
 	printf("file %3u channel %2u  %s %u Hz %u-bit  %u sectors  first lba %u\n", s->file, s->channel,
 		   s->stereo ? "stereo" : "mono", s->sample_rate, s->bits, s->sectors, s->first_lba);
@@ -206,7 +206,7 @@ static void print_xa_stream(const psxrom_xa_stream *s)
 static PsxRomResult cmd_xa_all(PsxRomDisc *d, const char *path, const char *dir)
 {
 	uint32_t lba, count;
-	psxrom_xa_stream *streams;
+	PsxRomXaStream *streams;
 	size_t n;
 	PsxRomResult r = sector_range(d, path, &lba, &count);
 	if (r == PSXROM_OK) r = psxrom_xa_scan(d, lba, count, &streams, &n);
@@ -439,7 +439,7 @@ static PsxRomResult cmd_str_convert(PsxRomDisc *d, const char *path, const char 
 	/* Audio: first XA stream within the movie, written next to the output. */
 	char wav_path[2048] = "";
 	double audio_offset = 0;
-	psxrom_xa_stream *streams = NULL;
+	PsxRomXaStream *streams = NULL;
 	size_t nstreams = 0;
 	if (psxrom_disc_has_raw(d) && psxrom_xa_scan(d, lba, count, &streams, &nstreams) == PSXROM_OK && nstreams) {
 		psxrom_xa_pcm pcm;
@@ -1243,7 +1243,7 @@ static int media_command(PsxRomDisc *d, int argc, char **argv, PsxRomResult *r)
 	const char *cmd = argv[2];
 	if (!strcmp(cmd, "xa-list")) {
 		uint32_t lba, count;
-		psxrom_xa_stream *streams;
+		PsxRomXaStream *streams;
 		size_t n;
 		*r = sector_range(d, argc >= 4 ? argv[3] : NULL, &lba, &count);
 		if (*r == PSXROM_OK) *r = psxrom_xa_scan(d, lba, count, &streams, &n);
