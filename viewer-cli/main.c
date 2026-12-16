@@ -94,23 +94,23 @@ static void mkdirs_for(const char *path)
 	}
 }
 
-static int cb_ls(const psxrom_entry *e, void *u)
+static int cb_ls(const PsxRomEntry *e, void *u)
 {
 	(void)u;
 	printf("%10u  %8u  %s%s\n", e->size, e->lba, e->path, e->is_dir ? "/" : "");
 	return 0;
 }
 
-struct out_ctx { psxrom_disc *d; const char *dir; int errors; const char *ext; };
+struct out_ctx { PsxRomDisc *d; const char *dir; int errors; const char *ext; };
 
-static int cb_extract(const psxrom_entry *e, void *u)
+static int cb_extract(const PsxRomEntry *e, void *u)
 {
 	struct out_ctx *c = u;
 	char out[2048];
 	snprintf(out, sizeof out, "%s%s", c->dir, e->path);
 	if (e->is_dir) { mkdirs_for(out); MKDIR(out); return 0; }
 	uint8_t *data; size_t n;
-	psxrom_result r = psxrom_read_file(c->d, e, &data, &n);
+	PsxRomResult r = psxrom_read_file(c->d, e, &data, &n);
 	if (r == PSXROM_OK) {
 		mkdirs_for(out);
 		if (!write_file(out, data, n)) r = PSXROM_ERR_IO;
@@ -121,7 +121,7 @@ static int cb_extract(const psxrom_entry *e, void *u)
 	return 0;
 }
 
-static void describe_tim(const psxrom_tim *t)
+static void describe_tim(const PsxRomTim *t)
 {
 	printf("TIM %ux%u %u-bpp, vram (%u,%u)", t->width, t->height, t->bpp, t->img_x, t->img_y);
 	if (t->has_clut)
@@ -130,13 +130,13 @@ static void describe_tim(const psxrom_tim *t)
 	putchar('\n');
 }
 
-static int cb_tims(const psxrom_entry *e, void *u)
+static int cb_tims(const PsxRomEntry *e, void *u)
 {
 	struct out_ctx *c = u;
 	if (e->is_dir || e->size < 20) return 0;
 	uint8_t *data; size_t n;
 	if (psxrom_read_file(c->d, e, &data, &n) != PSXROM_OK) return 0;
-	psxrom_tim t;
+	PsxRomTim t;
 	if (psxrom_tim_parse(data, n, &t) == PSXROM_OK) {
 		printf("%s: ", e->path);
 		describe_tim(&t);
@@ -157,7 +157,7 @@ static int cb_tims(const psxrom_entry *e, void *u)
 
 static void put16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 
-static int write_wav(const char *path, const psxrom_xa_pcm *pcm)
+static int write_wav(const char *path, const PsxRomXaPcm *pcm)
 {
 	size_t bytes = pcm->frames * pcm->channels * 2;
 	uint8_t *buf = malloc(44 + bytes);
@@ -182,38 +182,38 @@ static int write_wav(const char *path, const psxrom_xa_pcm *pcm)
 }
 
 /* Sector range of a file, or the whole disc when path is NULL. */
-static psxrom_result sector_range(psxrom_disc *d, const char *path, uint32_t *lba, uint32_t *count)
+static PsxRomResult sector_range(PsxRomDisc *d, const char *path, uint32_t *lba, uint32_t *count)
 {
 	if (!path) {
 		*lba = 0;
 		*count = psxrom_disc_sector_count(d);
 		return PSXROM_OK;
 	}
-	psxrom_entry e;
-	psxrom_result r = psxrom_find(d, path, &e);
+	PsxRomEntry e;
+	PsxRomResult r = psxrom_find(d, path, &e);
 	if (r != PSXROM_OK) return r;
 	*lba = e.lba;
 	*count = (e.size + 2047) / 2048;
 	return PSXROM_OK;
 }
 
-static void print_xa_stream(const psxrom_xa_stream *s)
+static void print_xa_stream(const PsxRomXaStream *s)
 {
 	printf("file %3u channel %2u  %s %u Hz %u-bit  %u sectors  first lba %u\n", s->file, s->channel,
 		   s->stereo ? "stereo" : "mono", s->sample_rate, s->bits, s->sectors, s->first_lba);
 }
 
-static psxrom_result cmd_xa_all(psxrom_disc *d, const char *path, const char *dir)
+static PsxRomResult cmd_xa_all(PsxRomDisc *d, const char *path, const char *dir)
 {
 	uint32_t lba, count;
-	psxrom_xa_stream *streams;
+	PsxRomXaStream *streams;
 	size_t n;
-	psxrom_result r = sector_range(d, path, &lba, &count);
+	PsxRomResult r = sector_range(d, path, &lba, &count);
 	if (r == PSXROM_OK) r = psxrom_xa_scan(d, lba, count, &streams, &n);
 	if (r != PSXROM_OK) return r;
 	MKDIR(dir);
 	for (size_t i = 0; i < n && r == PSXROM_OK; i++) {
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		char out[2048];
 		if ((r = psxrom_xa_decode(d, lba, count, streams[i].file, streams[i].channel, &pcm)) != PSXROM_OK) break;
 		snprintf(out, sizeof out, "%s/xa_f%u_c%u.wav", dir, streams[i].file, streams[i].channel);
@@ -225,13 +225,13 @@ static psxrom_result cmd_xa_all(psxrom_disc *d, const char *path, const char *di
 	return r;
 }
 
-static psxrom_result cmd_str_info(psxrom_disc *d, const char *path)
+static PsxRomResult cmd_str_info(PsxRomDisc *d, const char *path)
 {
 	uint32_t lba, count;
-	psxrom_result r = sector_range(d, path, &lba, &count);
-	psxrom_str *s;
+	PsxRomResult r = sector_range(d, path, &lba, &count);
+	PsxRomStr *s;
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t frames = 0, first = 0, last = 0;
 	uint16_t w = 0, h = 0;
 	while (psxrom_str_next_frame(s, &f) == PSXROM_OK) {
@@ -247,16 +247,16 @@ static psxrom_result cmd_str_info(psxrom_disc *d, const char *path)
 	return PSXROM_OK;
 }
 
-static psxrom_result cmd_str_frames(psxrom_disc *d, const char *path, const char *out,
+static PsxRomResult cmd_str_frames(PsxRomDisc *d, const char *path, const char *out,
 									int single, uint32_t first, uint32_t num)
 {
 	uint32_t lba, count;
-	psxrom_result r = sector_range(d, path, &lba, &count);
-	psxrom_str *s;
+	PsxRomResult r = sector_range(d, path, &lba, &count);
+	PsxRomStr *s;
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
 	if (!single) MKDIR(out);
 
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t index = 0, written = 0;
 	while (written < num && psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		if (index++ < first) continue;
@@ -293,12 +293,12 @@ struct str_timing {
 static uint32_t gcd32(uint32_t a, uint32_t b) { while (b) { uint32_t t = a % b; a = b; b = t; } return a; }
 
 /* STR files store no frame rate; derive it from the sector distance between frames (150 sectors/s). */
-static psxrom_result str_timing(psxrom_disc *d, uint32_t lba, uint32_t count, struct str_timing *t)
+static PsxRomResult str_timing(PsxRomDisc *d, uint32_t lba, uint32_t count, struct str_timing *t)
 {
-	psxrom_str *s;
-	psxrom_result r = psxrom_str_open(d, lba, count, &s);
+	PsxRomStr *s;
+	PsxRomResult r = psxrom_str_open(d, lba, count, &s);
 	if (r != PSXROM_OK) return r;
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	memset(t, 0, sizeof *t);
 	while (psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		if (!t->frames) { t->width = f.width; t->height = f.height; t->first_lba = f.first_lba; }
@@ -357,7 +357,7 @@ static void rgba_to_i420(const uint8_t *rgba, uint32_t w, uint32_t h, uint8_t *o
 }
 
 /* Streams the movie as YUV4MPEG2. Undecodable frames repeat the previous one to keep timing. */
-static psxrom_result write_y4m(psxrom_disc *d, uint32_t lba, uint32_t count,
+static PsxRomResult write_y4m(PsxRomDisc *d, uint32_t lba, uint32_t count,
 							   const struct str_timing *t, FILE *out)
 {
 	uint32_t cw = (t->width + 1) / 2, ch = (t->height + 1) / 2;
@@ -367,15 +367,15 @@ static psxrom_result write_y4m(psxrom_disc *d, uint32_t lba, uint32_t count,
 	memset(i420, 16, (size_t)t->width * t->height);
 	memset(i420 + (size_t)t->width * t->height, 128, 2 * (size_t)cw * ch);
 
-	psxrom_str *s;
-	psxrom_result r = psxrom_str_open(d, lba, count, &s);
+	PsxRomStr *s;
+	PsxRomResult r = psxrom_str_open(d, lba, count, &s);
 	if (r != PSXROM_OK) { free(i420); return r; }
 
 	if (fprintf(out, "YUV4MPEG2 W%u H%u F%u:%u Ip A1:1 C420jpeg\n", t->width, t->height,
 				t->fps_num, t->fps_den) < 0)
 		r = PSXROM_ERR_IO;
 
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t bad = 0;
 	while (r == PSXROM_OK && psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		uint8_t *rgba;
@@ -396,11 +396,11 @@ static psxrom_result write_y4m(psxrom_disc *d, uint32_t lba, uint32_t count,
 	return r;
 }
 
-static psxrom_result cmd_str_y4m(psxrom_disc *d, const char *path, const char *out_path)
+static PsxRomResult cmd_str_y4m(PsxRomDisc *d, const char *path, const char *out_path)
 {
 	uint32_t lba, count;
 	struct str_timing t;
-	psxrom_result r = sector_range(d, path, &lba, &count);
+	PsxRomResult r = sector_range(d, path, &lba, &count);
 	if (r == PSXROM_OK) r = str_timing(d, lba, count, &t);
 	if (r != PSXROM_OK) return r;
 	FILE *f = fopen(out_path, "wb");
@@ -428,21 +428,21 @@ static int append_arg(char *cmd, size_t cap, const char *s)
 	return 1;
 }
 
-static psxrom_result cmd_str_convert(psxrom_disc *d, const char *path, const char *out_path)
+static PsxRomResult cmd_str_convert(PsxRomDisc *d, const char *path, const char *out_path)
 {
 	uint32_t lba, count;
 	struct str_timing t;
-	psxrom_result r = sector_range(d, path, &lba, &count);
+	PsxRomResult r = sector_range(d, path, &lba, &count);
 	if (r == PSXROM_OK) r = str_timing(d, lba, count, &t);
 	if (r != PSXROM_OK) return r;
 
 	/* Audio: first XA stream within the movie, written next to the output. */
 	char wav_path[2048] = "";
 	double audio_offset = 0;
-	psxrom_xa_stream *streams = NULL;
+	PsxRomXaStream *streams = NULL;
 	size_t nstreams = 0;
 	if (psxrom_disc_has_raw(d) && psxrom_xa_scan(d, lba, count, &streams, &nstreams) == PSXROM_OK && nstreams) {
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		if (psxrom_xa_decode(d, lba, count, streams[0].file, streams[0].channel, &pcm) == PSXROM_OK) {
 			snprintf(wav_path, sizeof wav_path, "%s.audio.wav", out_path);
 			if (!write_wav(wav_path, &pcm)) { psxrom_xa_pcm_free(&pcm); free(streams); return PSXROM_ERR_IO; }
@@ -649,7 +649,7 @@ struct gltf {
 	size_t nviews, naccs, nmesh, nmat, nimg;
 	int binary;
 	int flip;               /* negate Y and Z in the vertex data (otherwise a parent node does it) */
-	const psxrom_tim *tim;
+	const PsxRomTim *tim;
 	int mat_of[32];
 };
 
@@ -885,7 +885,7 @@ static void build_animations(struct gltf *g, const psxrom_mmd_model *m)
 /* One mesh per TMD object; Y and Z are negated so +Y is up (a proper rotation, so winding is kept).
  * With a TIM, triangles are split per palette and textured; palette = CLUT row - the TIM's CLUT row.
  * With a skeleton, objects become bone nodes and the animations are exported. */
-static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const psxrom_tim *tim,
+static int write_gltf(const char *path, const psxrom_tmd *t, int binary, const PsxRomTim *tim,
 					  const psxrom_mmd_model *skel)
 {
 	struct gltf g = {0};
@@ -996,7 +996,7 @@ static int ext_is(const char *path, const char *ext)
 	return 1;
 }
 
-static int write_model_skel(const char *path, const psxrom_tmd *t, const psxrom_tim *tim,
+static int write_model_skel(const char *path, const psxrom_tmd *t, const PsxRomTim *tim,
 							const psxrom_mmd_model *skel)
 {
 	if (ext_is(path, ".glb")) return write_gltf(path, t, 1, tim, skel);
@@ -1004,7 +1004,7 @@ static int write_model_skel(const char *path, const psxrom_tmd *t, const psxrom_
 	return write_obj(path, t);
 }
 
-static int write_model(const char *path, const psxrom_tmd *t, const psxrom_tim *tim)
+static int write_model(const char *path, const psxrom_tmd *t, const PsxRomTim *tim)
 {
 	return write_model_skel(path, t, tim, NULL);
 }
@@ -1022,14 +1022,14 @@ static int has_tmd_ext(const char *s)
 		   toupper((unsigned char)s[2]) == 'M' && toupper((unsigned char)s[3]) == 'D';
 }
 
-static int cb_tmd(const psxrom_entry *e, void *u)
+static int cb_tmd(const PsxRomEntry *e, void *u)
 {
 	struct out_ctx *c = u;
 	size_t len = strlen(e->path);
 	if (e->is_dir || len < 4 || !has_tmd_ext(e->path + len - 4)) return 0;
 	uint8_t *data; size_t n;
 	psxrom_tmd t;
-	psxrom_result r = psxrom_read_file(c->d, e, &data, &n);
+	PsxRomResult r = psxrom_read_file(c->d, e, &data, &n);
 	if (r == PSXROM_OK) {
 		r = psxrom_tmd_parse(data, n, &t);
 		free(data);
@@ -1049,21 +1049,21 @@ static int cb_tmd(const psxrom_entry *e, void *u)
 #define DW1_TIM_SIZE 0x4800u
 
 struct dw1_ctx {
-	psxrom_disc *d;
+	PsxRomDisc *d;
 	psxrom_dw1_digimon *table;
 	size_t count;
 	uint8_t *alltim;
 	size_t alltim_size;
 };
 
-static psxrom_result dw1_open(psxrom_disc *d, struct dw1_ctx *c)
+static PsxRomResult dw1_open(PsxRomDisc *d, struct dw1_ctx *c)
 {
 	memset(c, 0, sizeof *c);
 	c->d = d;
-	psxrom_entry e;
+	PsxRomEntry e;
 	uint8_t *exe;
 	size_t n;
-	psxrom_result r = psxrom_find(d, "/SLUS_010.32", &e);
+	PsxRomResult r = psxrom_find(d, "/SLUS_010.32", &e);
 	if (r == PSXROM_OK) r = psxrom_read_file(d, &e, &exe, &n);
 	if (r != PSXROM_OK) return r;
 	r = psxrom_dw1_load_digimon(exe, n, &c->table, &c->count);
@@ -1080,15 +1080,15 @@ static void dw1_close(struct dw1_ctx *c)
 	free(c->alltim);
 }
 
-static psxrom_result dw1_export(struct dw1_ctx *c, size_t i, const char *out)
+static PsxRomResult dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 {
 	const psxrom_dw1_digimon *dg = &c->table[i];
 	char path[64];
 	snprintf(path, sizeof path, "/CHDAT/MMD%zu/%s.MMD", i / 30, dg->name);
-	psxrom_entry e;
+	PsxRomEntry e;
 	uint8_t *data;
 	size_t n;
-	psxrom_result r = psxrom_find(c->d, path, &e);
+	PsxRomResult r = psxrom_find(c->d, path, &e);
 	if (r == PSXROM_OK) r = psxrom_read_file(c->d, &e, &data, &n);
 	if (r != PSXROM_OK) return r;
 
@@ -1102,8 +1102,8 @@ static psxrom_result dw1_export(struct dw1_ctx *c, size_t i, const char *out)
 	if (r != PSXROM_OK) return r;
 	const psxrom_tmd *tmd = skel ? &model.tmd : &t;
 
-	psxrom_tim tim;
-	const psxrom_tim *tp = NULL;
+	PsxRomTim tim;
+	const PsxRomTim *tp = NULL;
 	if ((i + 1) * DW1_TIM_SIZE <= c->alltim_size &&
 		psxrom_tim_parse(c->alltim + i * DW1_TIM_SIZE, DW1_TIM_SIZE, &tim) == PSXROM_OK)
 		tp = &tim;
@@ -1137,7 +1137,7 @@ static int has_map_ext(const char *p)
 	return n > 4 && !strcmp(p + n - 4, ".MAP");
 }
 
-static psxrom_result map_load(psxrom_disc *d, const char *path, psxrom_map *m, psxrom_tfs *t)
+static PsxRomResult map_load(PsxRomDisc *d, const char *path, psxrom_map *m, psxrom_tfs *t)
 {
 	char tfs_path[1024];
 	size_t n = strlen(path);
@@ -1145,12 +1145,12 @@ static psxrom_result map_load(psxrom_disc *d, const char *path, psxrom_map *m, p
 	memcpy(tfs_path, path, n - 3);
 	strcpy(tfs_path + n - 3, "TFS");
 
-	psxrom_result r = PSXROM_OK;
+	PsxRomResult r = PSXROM_OK;
 	const char *paths[2] = {path, tfs_path};
 	uint8_t *buf[2] = {NULL, NULL};
 	size_t len[2] = {0, 0};
 	for (int i = 0; i < 2 && r == PSXROM_OK; i++) {
-		psxrom_entry e;
+		PsxRomEntry e;
 		if ((r = psxrom_find(d, paths[i], &e)) == PSXROM_OK) r = psxrom_read_file(d, &e, &buf[i], &len[i]);
 	}
 	if (r == PSXROM_OK) r = psxrom_map_parse(buf[0], len[0], m);
@@ -1169,13 +1169,13 @@ static int write_image(const char *path, const uint8_t *rgba, uint32_t w, uint32
 }
 
 /* Writes <prefix>_<palette>.png for each palette (or just `only` when it is >= 0). */
-static psxrom_result map_render_all(const psxrom_map *m, const psxrom_tfs *t, const char *prefix, int only)
+static PsxRomResult map_render_all(const psxrom_map *m, const psxrom_tfs *t, const char *prefix, int only)
 {
 	for (uint32_t p = 0; p < t->num_palettes; p++) {
 		if (only >= 0 && p != (uint32_t)only) continue;
 		uint8_t *rgba;
 		uint32_t w, h;
-		psxrom_result r = psxrom_map_render_scene(m, t, p, 0, &rgba, &w, &h);
+		PsxRomResult r = psxrom_map_render_scene(m, t, p, 0, &rgba, &w, &h);
 		if (r != PSXROM_OK) return r;
 		char out[2048];
 		snprintf(out, sizeof out, "%s_%u.png", prefix, p);
@@ -1219,13 +1219,13 @@ static void describe_map(const psxrom_map *m, const psxrom_tfs *t)
 
 struct map_ctx { struct out_ctx o; int palette; };
 
-static int cb_map(const psxrom_entry *e, void *u)
+static int cb_map(const PsxRomEntry *e, void *u)
 {
 	struct map_ctx *c = u;
 	if (e->is_dir || !has_map_ext(e->path)) return 0;
 	psxrom_map m;
 	psxrom_tfs t;
-	psxrom_result r = map_load(c->o.d, e->path, &m, &t);
+	PsxRomResult r = map_load(c->o.d, e->path, &m, &t);
 	if (r == PSXROM_OK) {
 		char prefix[2048];
 		snprintf(prefix, sizeof prefix, "%s%s", c->o.dir, e->path);
@@ -1238,12 +1238,12 @@ static int cb_map(const psxrom_entry *e, void *u)
 	return 0;
 }
 
-static int media_command(psxrom_disc *d, int argc, char **argv, psxrom_result *r)
+static int media_command(PsxRomDisc *d, int argc, char **argv, PsxRomResult *r)
 {
 	const char *cmd = argv[2];
 	if (!strcmp(cmd, "xa-list")) {
 		uint32_t lba, count;
-		psxrom_xa_stream *streams;
+		PsxRomXaStream *streams;
 		size_t n;
 		*r = sector_range(d, argc >= 4 ? argv[3] : NULL, &lba, &count);
 		if (*r == PSXROM_OK) *r = psxrom_xa_scan(d, lba, count, &streams, &n);
@@ -1252,7 +1252,7 @@ static int media_command(psxrom_disc *d, int argc, char **argv, psxrom_result *r
 			free(streams);
 		}
 	} else if (!strcmp(cmd, "tmd") && argc >= 4) {
-		psxrom_entry e;
+		PsxRomEntry e;
 		uint8_t *data; size_t n;
 		if ((*r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(*r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
@@ -1286,7 +1286,7 @@ static int media_command(psxrom_disc *d, int argc, char **argv, psxrom_result *r
 				for (size_t i = 0; i < c.count; i++) {
 					char out[2048];
 					snprintf(out, sizeof out, "%s/%s.%s", argv[3], c.table[i].name, ext);
-					psxrom_result e = dw1_export(&c, i, out);
+					PsxRomResult e = dw1_export(&c, i, out);
 					if (e != PSXROM_OK && e != PSXROM_ERR_NOT_FOUND)
 						fprintf(stderr, "%s: %s\n", c.table[i].name, psxrom_strerror(e));
 				}
@@ -1320,7 +1320,7 @@ static int media_command(psxrom_disc *d, int argc, char **argv, psxrom_result *r
 		if (c.o.errors) *r = PSXROM_ERR_FORMAT;
 	} else if (!strcmp(cmd, "xa") && argc >= 7) {
 		uint32_t lba, count;
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		*r = sector_range(d, argv[3], &lba, &count);
 		if (*r == PSXROM_OK)
 			*r = psxrom_xa_decode(d, lba, count, (uint8_t)strtoul(argv[4], NULL, 0),
@@ -1354,8 +1354,8 @@ int main(int argc, char **argv)
 {
 	if (argc < 3) { usage(); return 2; }
 	const char *cmd = argv[2];
-	psxrom_disc *d;
-	psxrom_result r = psxrom_disc_open(argv[1], &d);
+	PsxRomDisc *d;
+	PsxRomResult r = psxrom_disc_open(argv[1], &d);
 	if (r != PSXROM_OK) { fprintf(stderr, "%s: %s\n", argv[1], psxrom_strerror(r)); return 1; }
 
 	int rc = 0;
@@ -1363,7 +1363,7 @@ int main(int argc, char **argv)
 		char label[64] = "";
 		psxrom_volume_label(d, label, sizeof label);
 		printf("label:   %s\nsectors: %u\n", label, psxrom_disc_sector_count(d));
-		psxrom_entry e;
+		PsxRomEntry e;
 		if (psxrom_find(d, "SYSTEM.CNF", &e) == PSXROM_OK) {
 			uint8_t *data; size_t n;
 			if (psxrom_read_file(d, &e, &data, &n) == PSXROM_OK) {
@@ -1375,7 +1375,7 @@ int main(int argc, char **argv)
 	} else if (!strcmp(cmd, "ls")) {
 		r = psxrom_walk(d, cb_ls, NULL);
 	} else if (!strcmp(cmd, "hex") && argc >= 4) {
-		psxrom_entry e;
+		PsxRomEntry e;
 		uint8_t *data; size_t n;
 		if ((r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
@@ -1394,7 +1394,7 @@ int main(int argc, char **argv)
 			free(data);
 		}
 	} else if (!strcmp(cmd, "extract") && argc >= 5) {
-		psxrom_entry e;
+		PsxRomEntry e;
 		uint8_t *data; size_t n;
 		if ((r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
@@ -1412,11 +1412,11 @@ int main(int argc, char **argv)
 		r = psxrom_walk(d, cb_tims, &c);
 		if (c.errors) rc = 1;
 	} else if (!strcmp(cmd, "tim") && argc >= 5) {
-		psxrom_entry e;
+		PsxRomEntry e;
 		uint8_t *data; size_t n;
 		if ((r = psxrom_find(d, argv[3], &e)) == PSXROM_OK &&
 			(r = psxrom_read_file(d, &e, &data, &n)) == PSXROM_OK) {
-			psxrom_tim t;
+			PsxRomTim t;
 			uint8_t *rgba;
 			if ((r = psxrom_tim_parse(data, n, &t)) == PSXROM_OK) {
 				describe_tim(&t);

@@ -16,7 +16,7 @@ struct CollectContext
     bool invalid = false;
 };
 
-int collect_entry(const psxrom_entry* entry, void* user)
+int collect_entry(const PsxRomEntry* entry, void* user)
 {
     auto& context = *static_cast<CollectContext*>(user);
     auto& levels = context.levels;
@@ -257,11 +257,11 @@ bool parse_vhb(const uint8_t* data, size_t size, const std::string& name, Resour
 
 }
 
-psxrom_result load_resource_entries(psxrom_disc* disc, std::vector<ResourceEntry>& entries)
+PsxRomResult load_resource_entries(PsxRomDisc* disc, std::vector<ResourceEntry>& entries)
 {
     entries.clear();
     CollectContext context{{&entries}};
-    psxrom_result result = psxrom_walk(disc, collect_entry, &context);
+    PsxRomResult result = psxrom_walk(disc, collect_entry, &context);
     if (result == PSXROM_OK && context.invalid)
         result = PSXROM_ERR_FORMAT;
     if (result != PSXROM_OK)
@@ -279,7 +279,7 @@ bool is_tim_entry(const ResourceEntry& entry)
     return !entry.is_directory && has_extension(entry.name, ".tim");
 }
 
-ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& entry)
+ResourceDetails load_resource_details(PsxRomDisc* disc, const ResourceEntry& entry)
 {
     ResourceDetails details;
     if (entry.is_directory)
@@ -300,7 +300,7 @@ ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& en
         return details;
     }
 
-    psxrom_entry file{};
+    PsxRomEntry file{};
     file.lba = entry.lba;
     file.size = entry.size;
     uint8_t* data = nullptr;
@@ -373,7 +373,7 @@ ResourceDetails load_resource_details(psxrom_disc* disc, const ResourceEntry& en
         return details;
     }
 
-    psxrom_tim tim{};
+    PsxRomTim tim{};
     details.error = psxrom_tim_parse(buffer.get(), size, &tim);
     if (details.error != PSXROM_OK)
         return details;

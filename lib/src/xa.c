@@ -7,12 +7,12 @@
 #define GROUPS_PER_SECTOR 18
 #define SAMPLES_PER_BLOCK 28
 
-static int is_audio(const psxrom_raw_sector *s)
+static int is_audio(const PsxRomRawSector *s)
 {
     return (s->submode & SUBMODE_AUDIO) && s->data_size >= GROUPS_PER_SECTOR * 128;
 }
 
-static void fill_info(psxrom_xa_stream *st, const psxrom_raw_sector *s, uint32_t lba)
+static void fill_info(PsxRomXaStream *st, const PsxRomRawSector *s, uint32_t lba)
 {
     st->file = s->file;
     st->channel = s->channel;
@@ -23,16 +23,16 @@ static void fill_info(psxrom_xa_stream *st, const psxrom_raw_sector *s, uint32_t
     st->first_lba = lba;
 }
 
-psxrom_result psxrom_xa_scan(psxrom_disc *d, uint32_t lba, uint32_t count,
-                             psxrom_xa_stream **streams, size_t *num_streams)
+PsxRomResult psxrom_xa_scan(PsxRomDisc *d, uint32_t lba, uint32_t count,
+                             PsxRomXaStream **streams, size_t *num_streams)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;
-    psxrom_xa_stream *list = NULL;
+    PsxRomXaStream *list = NULL;
     size_t n = 0, cap = 0;
-    psxrom_raw_sector s;
+    PsxRomRawSector s;
 
     for (uint32_t i = 0; i < count && lba + i < psxrom_disc_sector_count(d); i++) {
-        psxrom_result r = psxrom_disc_read_raw(d, lba + i, &s);
+        PsxRomResult r = psxrom_disc_read_raw(d, lba + i, &s);
         if (r != PSXROM_OK) { free(list); return r; }
         if (!is_audio(&s)) continue;
 
@@ -42,7 +42,7 @@ psxrom_result psxrom_xa_scan(psxrom_disc *d, uint32_t lba, uint32_t count,
         if (k == n) {
             if (n == cap) {
                 size_t ncap = cap ? cap * 2 : 16;
-                psxrom_xa_stream *p = realloc(list, ncap * sizeof *list);
+                PsxRomXaStream *p = realloc(list, ncap * sizeof *list);
                 if (!p) { free(list); return PSXROM_ERR_NOMEM; }
                 list = p;
                 cap = ncap;
@@ -91,8 +91,8 @@ static void decode_block(const uint8_t *group, unsigned blk, int bits8,
     }
 }
 
-psxrom_result psxrom_xa_decode(psxrom_disc *d, uint32_t lba, uint32_t count,
-                               uint8_t file, uint8_t channel, psxrom_xa_pcm *out)
+PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
+                               uint8_t file, uint8_t channel, PsxRomXaPcm *out)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;
     memset(out, 0, sizeof *out);
@@ -102,10 +102,10 @@ psxrom_result psxrom_xa_decode(psxrom_disc *d, uint32_t lba, uint32_t count,
     int have_coding = 0;
     uint8_t coding = 0;
     adpcm_state state[2] = {{0, 0}, {0, 0}};
-    psxrom_raw_sector s;
+    PsxRomRawSector s;
 
     for (uint32_t i = 0; i < count && lba + i < psxrom_disc_sector_count(d); i++) {
-        psxrom_result r = psxrom_disc_read_raw(d, lba + i, &s);
+        PsxRomResult r = psxrom_disc_read_raw(d, lba + i, &s);
         if (r != PSXROM_OK) { free(pcm); return r; }
         if (!is_audio(&s) || s.file != file || s.channel != channel) continue;
         if (!have_coding) { coding = s.coding; have_coding = 1; }
@@ -154,7 +154,7 @@ psxrom_result psxrom_xa_decode(psxrom_disc *d, uint32_t lba, uint32_t count,
     return PSXROM_OK;
 }
 
-void psxrom_xa_pcm_free(psxrom_xa_pcm *pcm)
+void psxrom_xa_pcm_free(PsxRomXaPcm *pcm)
 {
     free(pcm->samples);
     memset(pcm, 0, sizeof *pcm);

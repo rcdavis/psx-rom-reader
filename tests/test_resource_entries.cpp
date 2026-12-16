@@ -162,11 +162,11 @@ int main(int argc, char* argv[])
     for (int scenario = 0; scenario < 4; ++scenario)
     {
         CHECK(write_image(argv[1], scenario == 1, scenario == 2, scenario == 3));
-        psxrom_disc* opened = nullptr;
+        PsxRomDisc* opened = nullptr;
         CHECK(psxrom_disc_open(argv[1], &opened) == PSXROM_OK);
-        const std::unique_ptr<psxrom_disc, decltype(&psxrom_disc_close)> disc(opened, psxrom_disc_close);
+        const std::unique_ptr<PsxRomDisc, decltype(&psxrom_disc_close)> disc(opened, psxrom_disc_close);
         std::vector<ResourceEntry> entries = {{"stale", "/stale", 0, 0, false, {}}};
-        const psxrom_result result = load_resource_entries(disc.get(), entries);
+        const PsxRomResult result = load_resource_entries(disc.get(), entries);
         if (scenario == 0)
         {
             CHECK(result == PSXROM_OK);

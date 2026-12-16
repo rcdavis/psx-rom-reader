@@ -4,7 +4,7 @@
 #include <limits>
 #include <memory>
 
-psxrom_result load_tim_preview(psxrom_disc* disc, const ResourceEntry& entry, TimPreview& preview)
+PsxRomResult load_tim_preview(PsxRomDisc* disc, const ResourceEntry& entry, TimPreview& preview)
 {
     preview = {};
     if (!is_tim_entry(entry))
@@ -12,18 +12,18 @@ psxrom_result load_tim_preview(psxrom_disc* disc, const ResourceEntry& entry, Ti
     if (entry.size > std::numeric_limits<uint32_t>::max() - 2047)
         return PSXROM_ERR_RANGE;
 
-    psxrom_entry file{};
+    PsxRomEntry file{};
     file.lba = entry.lba;
     file.size = entry.size;
     uint8_t* raw = nullptr;
     size_t size = 0;
-    const psxrom_result result = psxrom_read_file(disc, &file, &raw, &size);
+    const PsxRomResult result = psxrom_read_file(disc, &file, &raw, &size);
     const std::unique_ptr<uint8_t, decltype(&std::free)> buffer(raw, &std::free);
     if (result != PSXROM_OK)
         return result;
 
-    psxrom_tim tim{};
-    const psxrom_result parsed = psxrom_tim_parse(buffer.get(), size, &tim);
+    PsxRomTim tim{};
+    const PsxRomResult parsed = psxrom_tim_parse(buffer.get(), size, &tim);
     if (parsed != PSXROM_OK)
         return parsed;
     preview.data.assign(buffer.get(), buffer.get() + size);
@@ -34,11 +34,11 @@ psxrom_result load_tim_preview(psxrom_disc* disc, const ResourceEntry& entry, Ti
     return PSXROM_OK;
 }
 
-psxrom_result decode_tim_preview(const TimPreview& preview, uint32_t palette, std::vector<uint8_t>& rgba)
+PsxRomResult decode_tim_preview(const TimPreview& preview, uint32_t palette, std::vector<uint8_t>& rgba)
 {
     rgba.clear();
-    psxrom_tim tim{};
-    psxrom_result result = psxrom_tim_parse(preview.data.data(), preview.data.size(), &tim);
+    PsxRomTim tim{};
+    PsxRomResult result = psxrom_tim_parse(preview.data.data(), preview.data.size(), &tim);
     if (result != PSXROM_OK)
         return result;
     uint8_t* pixels = nullptr;

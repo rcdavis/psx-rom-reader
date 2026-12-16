@@ -30,7 +30,7 @@ void psxrom_dw1_free_digimon(psxrom_dw1_digimon *d, size_t count)
     free(d);
 }
 
-psxrom_result psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
+PsxRomResult psxrom_dw1_load_digimon(const uint8_t *exe, size_t size,
                                       psxrom_dw1_digimon **out, size_t *count)
 {
     *out = NULL;
@@ -143,7 +143,7 @@ static void read_initial_poses(const uint8_t *p, int has_scale, size_t bones, ps
     }
 }
 
-static psxrom_result check_initial_poses(size_t size, uint32_t off, int has_scale, size_t bones)
+static PsxRomResult check_initial_poses(size_t size, uint32_t off, int has_scale, size_t bones)
 {
     size_t stride = has_scale ? 18 : 12;
     if (bones > 1 && (size - off - 2) / stride < bones - 1) return PSXROM_ERR_FORMAT;
@@ -151,7 +151,7 @@ static psxrom_result check_initial_poses(size_t size, uint32_t off, int has_scal
 }
 
 /* Reads the initial transform of every node from the first non-empty animation. */
-static psxrom_result read_rest_pose(const uint8_t *anim, size_t size, size_t bones, xform *local)
+static PsxRomResult read_rest_pose(const uint8_t *anim, size_t size, size_t bones, xform *local)
 {
     if (size < 4) return PSXROM_ERR_FORMAT;
     uint32_t table = rd32(anim);
@@ -174,7 +174,7 @@ static psxrom_result read_rest_pose(const uint8_t *anim, size_t size, size_t bon
     return PSXROM_ERR_NOT_FOUND;
 }
 
-static psxrom_result assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes, size_t bones,
+static PsxRomResult assemble(const psxrom_tmd *src, const psxrom_dw1_node *nodes, size_t bones,
                               const xform *local, psxrom_tmd *out)
 {
     xform *world = malloc(bones * sizeof *world);
@@ -227,7 +227,7 @@ static psxrom_result assemble(const psxrom_tmd *src, const psxrom_dw1_node *node
     return PSXROM_OK;
 }
 
-psxrom_result psxrom_mmd_parse(const uint8_t *data, size_t size,
+PsxRomResult psxrom_mmd_parse(const uint8_t *data, size_t size,
                                const psxrom_dw1_node *nodes, size_t bone_count, psxrom_tmd *out)
 {
     memset(out, 0, sizeof *out);
@@ -236,7 +236,7 @@ psxrom_result psxrom_mmd_parse(const uint8_t *data, size_t size,
     if (tmd_off < 8 || tmd_off >= size || anim_off > size) return PSXROM_ERR_FORMAT;
 
     psxrom_tmd tmd;
-    psxrom_result r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &tmd);
+    PsxRomResult r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &tmd);
     if (r != PSXROM_OK || !nodes || !bone_count) {
         if (r == PSXROM_OK) *out = tmd;
         return r;
@@ -272,7 +272,7 @@ static int popcount9(unsigned v)
 }
 
 /* Instruction stream: 4-bit opcode + 12-bit time code per word, terminated by a zero word. */
-static psxrom_result parse_instrs(const uint8_t *sec, size_t size, size_t pos, instr **out, size_t *count)
+static PsxRomResult parse_instrs(const uint8_t *sec, size_t size, size_t pos, instr **out, size_t *count)
 {
     size_t cap = 32, n = 0;
     instr *v = malloc(cap * sizeof *v);
@@ -336,7 +336,7 @@ typedef struct {
     psxrom_mmd_anim *a;
 } sim;
 
-static psxrom_result sim_record(sim *s, uint32_t key)
+static PsxRomResult sim_record(sim *s, uint32_t key)
 {
     float t = (float)(key - 1) / ANIM_FPS;
     psxrom_mmd_anim *a = s->a;
@@ -357,7 +357,7 @@ static psxrom_result sim_record(sim *s, uint32_t key)
     return PSXROM_OK;
 }
 
-static psxrom_result sim_update(sim *s, uint32_t key)
+static PsxRomResult sim_update(sim *s, uint32_t key)
 {
     float dt = (float)(key - s->last);
     for (size_t i = 0; i < s->nv; i++) s->val[i] += s->mom[i] * dt;
@@ -385,7 +385,7 @@ static void sim_keyframe(sim *s, const instr *in)
 }
 
 /* Replays the animation script frame by frame, sampling the pose at every keyframe. */
-static psxrom_result simulate(const instr *ins, size_t nins, size_t bones, uint32_t frames,
+static PsxRomResult simulate(const instr *ins, size_t nins, size_t bones, uint32_t frames,
                               const psxrom_mmd_pose *init, psxrom_mmd_anim *a)
 {
     sim s = {0};
@@ -398,7 +398,7 @@ static psxrom_result simulate(const instr *ins, size_t nins, size_t bones, uint3
     if (!s.val || !s.mom) { free(s.val); free(s.mom); return PSXROM_ERR_NOMEM; }
     memcpy(s.val, init, s.nv * sizeof *s.val);
 
-    psxrom_result r = sim_record(&s, 1);
+    PsxRomResult r = sim_record(&s, 1);
     uint32_t mtn = 1, key = 1, loops = 0;
     size_t cur = 0, back = 0;
 
@@ -460,7 +460,7 @@ static int hierarchy_ok(const psxrom_dw1_node *nodes, size_t bones)
     return 1;
 }
 
-psxrom_result psxrom_mmd_load(const uint8_t *data, size_t size,
+PsxRomResult psxrom_mmd_load(const uint8_t *data, size_t size,
                               const psxrom_dw1_node *nodes, size_t bones, psxrom_mmd_model *out)
 {
     memset(out, 0, sizeof *out);
@@ -474,7 +474,7 @@ psxrom_result psxrom_mmd_load(const uint8_t *data, size_t size,
     uint32_t table = rd32(sec);
     if (table < 4 || table > sec_size || table % 4) return PSXROM_ERR_FORMAT;
 
-    psxrom_result r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &out->tmd);
+    PsxRomResult r = psxrom_tmd_parse(data + tmd_off, size - tmd_off, &out->tmd);
     if (r != PSXROM_OK) return r;
 
     out->bone_count = bones;

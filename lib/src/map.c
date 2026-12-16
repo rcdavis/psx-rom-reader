@@ -18,7 +18,7 @@ static uint32_t rd32(const uint8_t *p)
 }
 static int32_t rds32(const uint8_t *p) { return (int32_t)rd32(p); }
 
-psxrom_result psxrom_map_parse(const uint8_t *data, size_t size, psxrom_map *out)
+PsxRomResult psxrom_map_parse(const uint8_t *data, size_t size, psxrom_map *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 12) return PSXROM_ERR_FORMAT;
@@ -121,7 +121,7 @@ void psxrom_map_free(psxrom_map *m)
     memset(m, 0, sizeof *m);
 }
 
-psxrom_result psxrom_tfs_parse(const uint8_t *data, size_t size, psxrom_tfs *out)
+PsxRomResult psxrom_tfs_parse(const uint8_t *data, size_t size, psxrom_tfs *out)
 {
     memset(out, 0, sizeof *out);
     if (size < 8) return PSXROM_ERR_FORMAT;
@@ -161,7 +161,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
         n = 256;
     }
     for (size_t i = 0; i < m->num_images; i++) {
-        const psxrom_tim *im = &m->images[i];
+        const PsxRomTim *im = &m->images[i];
         if (im->bpp != 8 || !im->has_clut || im->clut_y == 480 || y < im->clut_y || y >= im->clut_y + im->clut_h)
             continue;
         n = im->clut_w < 256 ? im->clut_w : 256;
@@ -169,7 +169,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
     }
     if (y == 486) {
         for (size_t i = 0; i < m->num_images; i++) {
-            const psxrom_tim *im = &m->images[i];
+            const PsxRomTim *im = &m->images[i];
             if (im->bpp != 4 || !im->has_clut) continue;
             n = 0;
             for (uint32_t p = 0; p < im->clut_h && n + 16 <= 256; p++)
@@ -181,7 +181,7 @@ static size_t clut_row(const psxrom_map *m, const psxrom_tfs *t, uint32_t y, uin
     return n;
 }
 
-psxrom_result psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t, size_t object,
+PsxRomResult psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t, size_t object,
                                        uint32_t palette, uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
     if (object >= m->num_objects) return PSXROM_ERR_RANGE;
@@ -202,10 +202,10 @@ psxrom_result psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t,
 
     /* Texture pages start at VRAM x = 384; the last image covering the texel wins, 4bpp after 8bpp. */
     uint32_t px = 384 + o->uv_x / (is4 ? 4 : 2);
-    const psxrom_tim *im = NULL;
+    const PsxRomTim *im = NULL;
     for (int pass = 0; pass < 2; pass++)
         for (size_t i = 0; i < m->num_images; i++) {
-            const psxrom_tim *c = &m->images[i];
+            const PsxRomTim *c = &m->images[i];
             if (c->bpp != (pass ? 4u : 8u)) continue;
             uint32_t words = c->width / (c->bpp == 4 ? 4 : 2);
             if (px >= c->img_x && px < c->img_x + words && o->uv_y >= c->img_y && o->uv_y < c->img_y + c->height) im = c;
@@ -237,7 +237,7 @@ psxrom_result psxrom_map_render_object(const psxrom_map *m, const psxrom_tfs *t,
     return PSXROM_OK;
 }
 
-psxrom_result psxrom_map_render(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette,
+PsxRomResult psxrom_map_render(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette,
                                 uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
     if (palette >= t->num_palettes || !m->tiles_w || !m->tiles_h) return PSXROM_ERR_RANGE;
@@ -291,10 +291,10 @@ static int active_sprite(const psxrom_map_instance *in, uint32_t frame)
     return -1;
 }
 
-psxrom_result psxrom_map_render_scene(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette, uint32_t frame,
+PsxRomResult psxrom_map_render_scene(const psxrom_map *m, const psxrom_tfs *t, uint32_t palette, uint32_t frame,
                                       uint8_t **rgba, uint32_t *width, uint32_t *height)
 {
-    psxrom_result r = psxrom_map_render(m, t, palette, rgba, width, height);
+    PsxRomResult r = psxrom_map_render(m, t, palette, rgba, width, height);
     if (r != PSXROM_OK) return r;
     for (size_t i = 0; i < m->num_instances; i++) {
         const psxrom_map_instance *in = &m->instances[i];

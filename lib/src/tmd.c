@@ -37,7 +37,7 @@ static void face_normal(psxrom_tmd_tri *t)
     for (int v = 0; v < 3; v++) memcpy(t->v[v].normal, n, sizeof n);
 }
 
-static psxrom_result parse_object(const uint8_t *base, size_t avail, const uint8_t *ent,
+static PsxRomResult parse_object(const uint8_t *base, size_t avail, const uint8_t *ent,
                                   psxrom_tmd_object *obj)
 {
     uint32_t vert_top = rd32(ent), n_vert = rd32(ent + 4);
@@ -140,7 +140,7 @@ bad:
     return PSXROM_ERR_FORMAT;
 }
 
-psxrom_result psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
+PsxRomResult psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out)
 {
     memset(out, 0, sizeof *out);
     if (size < HDR_SIZE || rd32(data) != TMD_ID || rd32(data + 4) != 0) return PSXROM_ERR_FORMAT;
@@ -151,7 +151,7 @@ psxrom_result psxrom_tmd_parse(const uint8_t *data, size_t size, psxrom_tmd *out
     if (!out->objects) return PSXROM_ERR_NOMEM;
     out->num_objects = n;
     for (uint32_t i = 0; i < n; i++) {
-        psxrom_result r = parse_object(data + HDR_SIZE, size - HDR_SIZE,
+        PsxRomResult r = parse_object(data + HDR_SIZE, size - HDR_SIZE,
                                        data + HDR_SIZE + (size_t)i * OBJ_SIZE, &out->objects[i]);
         if (r != PSXROM_OK) { psxrom_tmd_free(out); return r; }
     }
