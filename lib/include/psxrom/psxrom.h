@@ -130,13 +130,13 @@ typedef struct {
     uint32_t first_lba;
     const uint8_t *data;    /* MDEC bitstream; valid until the next call or close */
     size_t size;
-} psxrom_str_frame;
+} PsxRomStrFrame;
 
 /* Reads frames from the sectors [lba, lba + count), typically a .STR file. */
 PsxRomResult psxrom_str_open(PsxRomDisc *d, uint32_t lba, uint32_t count, PsxRomStr **out);
 void psxrom_str_close(PsxRomStr *s);
 /* Returns PSXROM_ERR_NOT_FOUND once no more complete frames remain. */
-PsxRomResult psxrom_str_next_frame(PsxRomStr *s, psxrom_str_frame *frame);
+PsxRomResult psxrom_str_next_frame(PsxRomStr *s, PsxRomStrFrame *frame);
 
 /* Decodes a version 2 or 3 MDEC frame to RGBA8 (width*height*4 bytes, malloc'd). */
 PsxRomResult psxrom_mdec_decode(const uint8_t *data, size_t size,

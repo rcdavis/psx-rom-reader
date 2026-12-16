@@ -231,7 +231,7 @@ static PsxRomResult cmd_str_info(PsxRomDisc *d, const char *path)
 	PsxRomResult r = sector_range(d, path, &lba, &count);
 	PsxRomStr *s;
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t frames = 0, first = 0, last = 0;
 	uint16_t w = 0, h = 0;
 	while (psxrom_str_next_frame(s, &f) == PSXROM_OK) {
@@ -256,7 +256,7 @@ static PsxRomResult cmd_str_frames(PsxRomDisc *d, const char *path, const char *
 	if (r != PSXROM_OK || (r = psxrom_str_open(d, lba, count, &s)) != PSXROM_OK) return r;
 	if (!single) MKDIR(out);
 
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t index = 0, written = 0;
 	while (written < num && psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		if (index++ < first) continue;
@@ -298,7 +298,7 @@ static PsxRomResult str_timing(PsxRomDisc *d, uint32_t lba, uint32_t count, stru
 	PsxRomStr *s;
 	PsxRomResult r = psxrom_str_open(d, lba, count, &s);
 	if (r != PSXROM_OK) return r;
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	memset(t, 0, sizeof *t);
 	while (psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		if (!t->frames) { t->width = f.width; t->height = f.height; t->first_lba = f.first_lba; }
@@ -375,7 +375,7 @@ static PsxRomResult write_y4m(PsxRomDisc *d, uint32_t lba, uint32_t count,
 				t->fps_num, t->fps_den) < 0)
 		r = PSXROM_ERR_IO;
 
-	psxrom_str_frame f;
+	PsxRomStrFrame f;
 	uint32_t bad = 0;
 	while (r == PSXROM_OK && psxrom_str_next_frame(s, &f) == PSXROM_OK) {
 		uint8_t *rgba;

@@ -44,7 +44,7 @@ void psxrom_str_close(PsxRomStr *s)
     free(s);
 }
 
-PsxRomResult psxrom_str_next_frame(PsxRomStr *s, psxrom_str_frame *frame)
+PsxRomResult psxrom_str_next_frame(PsxRomStr *s, PsxRomStrFrame *frame)
 {
     PsxRomRawSector sec;
     size_t len = 0;
