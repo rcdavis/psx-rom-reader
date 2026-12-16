@@ -157,7 +157,7 @@ static int cb_tims(const PsxRomEntry *e, void *u)
 
 static void put16(uint8_t *p, uint32_t v) { p[0] = (uint8_t)v; p[1] = (uint8_t)(v >> 8); }
 
-static int write_wav(const char *path, const psxrom_xa_pcm *pcm)
+static int write_wav(const char *path, const PsxRomXaPcm *pcm)
 {
 	size_t bytes = pcm->frames * pcm->channels * 2;
 	uint8_t *buf = malloc(44 + bytes);
@@ -213,7 +213,7 @@ static PsxRomResult cmd_xa_all(PsxRomDisc *d, const char *path, const char *dir)
 	if (r != PSXROM_OK) return r;
 	MKDIR(dir);
 	for (size_t i = 0; i < n && r == PSXROM_OK; i++) {
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		char out[2048];
 		if ((r = psxrom_xa_decode(d, lba, count, streams[i].file, streams[i].channel, &pcm)) != PSXROM_OK) break;
 		snprintf(out, sizeof out, "%s/xa_f%u_c%u.wav", dir, streams[i].file, streams[i].channel);
@@ -442,7 +442,7 @@ static PsxRomResult cmd_str_convert(PsxRomDisc *d, const char *path, const char 
 	PsxRomXaStream *streams = NULL;
 	size_t nstreams = 0;
 	if (psxrom_disc_has_raw(d) && psxrom_xa_scan(d, lba, count, &streams, &nstreams) == PSXROM_OK && nstreams) {
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		if (psxrom_xa_decode(d, lba, count, streams[0].file, streams[0].channel, &pcm) == PSXROM_OK) {
 			snprintf(wav_path, sizeof wav_path, "%s.audio.wav", out_path);
 			if (!write_wav(wav_path, &pcm)) { psxrom_xa_pcm_free(&pcm); free(streams); return PSXROM_ERR_IO; }
@@ -1320,7 +1320,7 @@ static int media_command(PsxRomDisc *d, int argc, char **argv, PsxRomResult *r)
 		if (c.o.errors) *r = PSXROM_ERR_FORMAT;
 	} else if (!strcmp(cmd, "xa") && argc >= 7) {
 		uint32_t lba, count;
-		psxrom_xa_pcm pcm;
+		PsxRomXaPcm pcm;
 		*r = sector_range(d, argv[3], &lba, &count);
 		if (*r == PSXROM_OK)
 			*r = psxrom_xa_decode(d, lba, count, (uint8_t)strtoul(argv[4], NULL, 0),

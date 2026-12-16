@@ -92,7 +92,7 @@ static void decode_block(const uint8_t *group, unsigned blk, int bits8,
 }
 
 PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
-                               uint8_t file, uint8_t channel, psxrom_xa_pcm *out)
+                               uint8_t file, uint8_t channel, PsxRomXaPcm *out)
 {
     if (!psxrom_disc_has_raw(d)) return PSXROM_ERR_FORMAT;
     memset(out, 0, sizeof *out);
@@ -154,7 +154,7 @@ PsxRomResult psxrom_xa_decode(PsxRomDisc *d, uint32_t lba, uint32_t count,
     return PSXROM_OK;
 }
 
-void psxrom_xa_pcm_free(psxrom_xa_pcm *pcm)
+void psxrom_xa_pcm_free(PsxRomXaPcm *pcm)
 {
     free(pcm->samples);
     memset(pcm, 0, sizeof *pcm);
